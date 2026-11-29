@@ -73,6 +73,7 @@
       area.append(make("p","daily-bonus-error",t("quiz_unavailable")));
       return area;
     }
+    if(quiz.context)area.append(make("p","daily-bonus-context",localized(quiz.context)));
     area.append(make("h3","daily-bonus-heading",localized(quiz.question)));
     const options=quiz.options?.[window.C4C_I18N?.lang||"fr"]||quiz.options?.fr||[];
     const container=make("div","daily-bonus-options");
@@ -85,7 +86,7 @@
         button.classList.add(preview?"is-muted":index===correctIndex?"is-correct":index===answer?"is-wrong":"is-muted");
       });
       if(preview){
-        result.textContent=t("Essai de démonstration : aucun point n’est enregistré.","Preview attempt: no score is recorded.");
+        result.textContent=t("Mode démo : aucun point enregistré. ","Preview mode: no points recorded. ")+localized(quiz.explanation);
       }else{
         result.textContent=(correct?t("Bonne réponse ! ","Correct! "):t("Pas tout à fait. ","Not quite. "))+localized(quiz.explanation);
       }
@@ -115,7 +116,7 @@
     const saved=window.C4C_PLAYERS?.saved(day);
     if(saved && Number.isInteger(saved.choice)){
       buttons.forEach((b,i)=>{b.disabled=true;b.classList.add(i===saved.choice?(saved.correct?"is-correct":"is-wrong"):"is-muted")});
-      result.textContent=t("Réponse déjà enregistrée pour cette journée.","You have already answered today's question.");
+      result.textContent=t("Réponse déjà enregistrée pour cette journée. ","You have already answered today's question. ")+localized(quiz.explanation);
       result.hidden=false;
     }
     return area;
