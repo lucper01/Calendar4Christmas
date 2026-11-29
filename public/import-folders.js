@@ -80,6 +80,8 @@ async function parseFolderFiles(fileList){
    entry.files.push(file);
  }
  const grouped=[...days.values()].sort((a,b)=>a.day-b.day);
+ // Preserve an intuitive gallery ordering (photo2 before photo10).
+ for(const entry of grouped)entry.files.sort((a,b)=>a.name.localeCompare(b.name,"fr",{numeric:true,sensitivity:"base"}));
  if(!grouped.length)errors.push("Aucun dossier Jour1 à Jour24 trouvé. Sélectionner le dossier parent qui les contient.");
  for(const entry of grouped)if(entry.files.length>50)errors.push("Jour"+entry.day+" : plus de 50 médias (limite par journée).");
  if(files.length>1000)errors.push("Plus de 1 000 fichiers : importer en plusieurs fois.");
