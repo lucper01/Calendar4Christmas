@@ -300,7 +300,7 @@ async function adminApi(request,env,path,method,calendar){
     });
     return send({ok:true,media:item,count:updated.mediaLibrary.length});
   }
-  const deleteMatch=/^\\/api\\/admin\\/media\\/(m\\d{3})$/.exec(path);
+  const deleteMatch=/^\/api\/admin\/media\/(m\d{3})$/.exec(path);
   if(deleteMatch && method==="DELETE"){
     if(!originOk(request))return error(403,"Origine non autorisée.");
     if(!calendar)return error(404,"Manifeste manquant.");
