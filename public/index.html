@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Fraunces:opsz,wght,SOFT,WONK@9..144,500,0,1;9..144,600,0,1;9..144,700,0,1&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./styles.css?v=20">
+  <link rel="stylesheet" href="./styles.css?v=21">
   <script defer src="./i18n.js?v=14"></script>
   <script defer src="./access.js?v=7"></script>
   <script defer src="./surprises.js?v=7"></script>
@@ -21,7 +21,7 @@
   <script defer src="./daily-quizzes.js?v=20"></script>
   <script defer src="./secure-client.js?v=20"></script>
   <script defer src="./app.js?v=20"></script>
-  <script defer src="./onboarding.js?v=20"></script>
+  <script defer src="./onboarding.js?v=21"></script>
   <title>Noël au CSGA | Calendar4Christmas 2026</title>
 </head>
 <body class="access-locked calendar-only-layout">
@@ -134,24 +134,73 @@
   </dialog>
   <dialog id="welcome-dialog" class="welcome-dialog" aria-labelledby="welcome-title">
     <div class="welcome-shell">
-      <button class="welcome-close" id="welcome-close" type="button" aria-label="Fermer">×</button>
-      <span class="welcome-kicker">✦ NOËL AU CSGA · 2026</span>
-      <div class="welcome-symbol" aria-hidden="true">🎄</div>
-      <h2 id="welcome-title">Bienvenue au Noël du CSGA !</h2>
-      <p id="welcome-intro">24 jours de souvenirs, de science et de surprises.</p>
-      <div class="welcome-steps">
-        <div class="welcome-step"><span class="welcome-step-icon" aria-hidden="true">🕘</span><div><h3 id="welcome-step-one">Une nouvelle case chaque jour à 9 h</h3><p id="welcome-step-one-body">Du 1er au 24 décembre, une case s’ouvre à 9 h, heure de Paris.</p></div></div>
-        <div class="welcome-step"><span class="welcome-step-icon" aria-hidden="true">📸</span><div><h3 id="welcome-step-two">Un souvenir et un QCM scientifique</h3><p id="welcome-step-two-body">Chaque journée dévoile des photos et une question scientifique.</p></div></div>
-        <div class="welcome-step"><span class="welcome-step-icon" aria-hidden="true">🏆</span><div><h3 id="welcome-step-three">Un podium après les 24 jours</h3><p id="welcome-step-three-body">Le classement sera dévoilé le 25 décembre à 9 h.</p></div></div>
+      <div class="welcome-topline">
+        <div class="welcome-signature"><span class="welcome-signature-star" aria-hidden="true">✦</span> <span id="welcome-signature-text">NOËL AU CSGA</span><span class="welcome-year">2026</span></div>
+        <div class="welcome-top-controls">
+          <div class="welcome-language" role="group" aria-label="Langue / Language">
+            <button type="button" data-lang="fr" aria-pressed="true">FR</button>
+            <span aria-hidden="true">/</span>
+            <button type="button" data-lang="en" aria-pressed="false">EN</button>
+          </div>
+          <button class="welcome-close" id="welcome-close" type="button" aria-label="Fermer le tutoriel">×</button>
+        </div>
       </div>
-      <label class="welcome-nickname-label" for="welcome-nickname" id="welcome-nickname-label">Ton pseudonyme pour participer au podium</label>
-      <input id="welcome-nickname" type="text" maxlength="24" autocomplete="nickname" placeholder="Ex. RenneCurieux">
-      <p class="welcome-error" id="welcome-error" role="alert"></p>
-      <div class="welcome-actions">
-        <button type="button" class="main-button" id="welcome-join">Participer et commencer</button>
-        <button type="button" class="secondary-button" id="welcome-skip">Explorer sans participer</button>
+      <div class="welcome-content">
+        <section class="welcome-editorial">
+          <span class="welcome-section-label" id="welcome-eyebrow">LE GUIDE DU CALENDRIER</span>
+          <div class="welcome-holiday-art" aria-hidden="true">
+            <span class="welcome-art-orbit welcome-art-orbit-a"></span>
+            <span class="welcome-art-orbit welcome-art-orbit-b"></span>
+            <span class="welcome-art-star welcome-art-star-one">✦</span>
+            <span class="welcome-art-star welcome-art-star-two">✧</span>
+            <span class="welcome-art-number">24</span>
+            <span class="welcome-art-caption" id="welcome-art-caption">DÉCEMBRE</span>
+          </div>
+          <h2 id="welcome-title">Bienvenue au Noël du CSGA !</h2>
+          <p id="welcome-intro">24 jours de souvenirs, de science et de surprises.</p>
+          <div class="welcome-timeline" aria-label="Fonctionnement du calendrier">
+            <div class="welcome-step">
+              <span class="welcome-step-index">01</span>
+              <div class="welcome-step-copy">
+                <h3 id="welcome-step-one">Une nouvelle case chaque jour à 9 h</h3>
+                <p id="welcome-step-one-body">Du 1er au 24 décembre, une case s’ouvre à 9 h, heure de Paris.</p>
+              </div>
+              <span class="welcome-step-detail" aria-hidden="true">09:00</span>
+            </div>
+            <div class="welcome-step">
+              <span class="welcome-step-index">02</span>
+              <div class="welcome-step-copy">
+                <h3 id="welcome-step-two">Un souvenir et un QCM scientifique</h3>
+                <p id="welcome-step-two-body">Chaque journée dévoile des photos et une question scientifique.</p>
+              </div>
+              <span class="welcome-step-detail welcome-step-detail-icon" aria-hidden="true">✳</span>
+            </div>
+            <div class="welcome-step">
+              <span class="welcome-step-index">03</span>
+              <div class="welcome-step-copy">
+                <h3 id="welcome-step-three">Un podium après les 24 jours</h3>
+                <p id="welcome-step-three-body">Le classement sera dévoilé le 25 décembre à 9 h.</p>
+              </div>
+              <span class="welcome-step-detail welcome-step-detail-icon" aria-hidden="true">★</span>
+            </div>
+          </div>
+        </section>
+        <aside class="welcome-join-panel">
+          <div class="welcome-join-top"><span class="welcome-join-monogram" aria-hidden="true">C</span><span id="welcome-join-kicker">LE DÉFI DE NOËL</span></div>
+          <h3 id="welcome-join-title">Prêt à jouer ?</h3>
+          <p class="welcome-join-explainer" id="welcome-join-explainer">Choisis un pseudonyme pour enregistrer tes réponses aux QCM et tenter de rejoindre le podium.</p>
+          <label class="welcome-nickname-label" for="welcome-nickname" id="welcome-nickname-label">Ton pseudonyme pour participer au podium</label>
+          <input id="welcome-nickname" type="text" maxlength="24" autocomplete="nickname" placeholder="Ex. RenneCurieux">
+          <p class="welcome-error" id="welcome-error" role="alert" aria-live="polite"></p>
+          <div class="welcome-actions">
+            <button type="button" class="main-button" id="welcome-join">Participer et commencer</button>
+            <button type="button" class="welcome-skip-button" id="welcome-skip">Explorer sans participer</button>
+          </div>
+          <div class="welcome-join-footer"><span aria-hidden="true">✦</span> <span id="welcome-privacy">Un pseudonyme suffit. Une réponse comptabilisée par jour.</span></div>
+          <p class="welcome-score" id="quiz-personal-score" aria-live="polite"></p>
+        </aside>
       </div>
-      <p class="welcome-score" id="quiz-personal-score" aria-live="polite"></p>
+      <div class="welcome-bottomline"><span id="welcome-bottom-note">24 jours, 24 souvenirs, 24 questions.</span><span aria-hidden="true">✦ 2026 ✦</span></div>
     </div>
   </dialog>
   <dialog id="podium-dialog" class="podium-dialog" aria-labelledby="podium-title">
