@@ -16,8 +16,9 @@ const sample=(name,path,type="image/jpeg")=>({
 });
 const files=[
  sample("infos.txt","Calendar4Christmas_Import/Jour1/infos.txt","text/plain"),
+ sample("photo_10.jpg","Calendar4Christmas_Import/Jour1/photo_10.jpg"),
  sample("photo_2.jpg","Calendar4Christmas_Import/Jour1/photo_2.jpg"),
- sample("photo_1.jpg","Calendar4Christmas_Import/Jour1/photo_1.jpg"),
+ sample("1.jpg","Calendar4Christmas_Import/Jour1/1.jpg"),
  sample("infos.txt","Calendar4Christmas_Import/Jour24/infos.txt","text/plain"),
  sample("video.mp4","Calendar4Christmas_Import/Jour24/video.mp4","video/mp4"),
  sample("LISEZ_MOI.txt","Calendar4Christmas_Import/LISEZ_MOI.txt","text/plain")
@@ -25,11 +26,16 @@ const files=[
 const plan=await parseFolderFiles(files);
 assert.equal(plan.errors.length,0);
 assert.equal(plan.days.length,2);
-assert.equal(plan.fileCount,3);
+assert.equal(plan.fileCount,4);
+assert.equal(plan.days[0].files.map(f=>f.name).join(","),"1.jpg,photo_2.jpg,photo_10.jpg");
 assert.equal(plan.days[0].day,1);
 assert.equal(plan.days[1].day,24);
 assert.equal(plan.days[0].title,"Jour test");
 assert.equal(plan.days[0].description,"Description test\nsur deux lignes");
+
+const paragraphs=parseMetadata("Titre_FR=Souvenirs\nDescription_FR=Premier paragraphe.\n\nDeuxième paragraphe.\n  Une dernière ligne.\n");
+assert.equal(paragraphs.description,"Premier paragraphe.\n\nDeuxième paragraphe.\n  Une dernière ligne.");
+
 assert.equal(plan.warnings.length,0);
 const empty=await parseFolderFiles([sample("infos.txt","Root/Jour1/infos.txt","text/plain")]);
 assert.equal(empty.days.length,1);
