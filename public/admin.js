@@ -507,6 +507,126 @@ async function save(){
  }catch(error){message(error.message,true)}
  finally{busy=false;$("admin-save").disabled=false}
 }
+function fileMime(file){
+ const type=(file.type||"").toLowerCase();
+ if(["image/jpeg","image/png","image/webp","video/mp4"].includes(type))return type;
+ const n=file.name.toLowerCase();
+ if(/\.jpe?g$/.test(n))return "image/jpeg";
+ if(/\.png$/.test(n))return "image/png";
+ if(/\.webp$/.test(n))return "image/webp";
+ if(/\.mp4$/.test(n))return "video/mp4";
+ return "application/octet-stream";
+}
+function folderProgress(text,error=false){
+ const node=$("admin-folder-progress");
+ node.textContent=text;node.classList.toggle("is-error",error);
+}
+async function importDayFolders(files){
+ if(busy||!manifest)return;
+ const input=$("admin-folder-input");
+ try{
+   if(dirty){
+     folderProgress(t("Enregistre d'abord les modifications en cours avant d'importer le dossier.",
+       "Save existing changes before importing a folder."),true);
+     return;
+   }
+   const plan=await window.C4C_FOLDER_IMPORT.parseFolderFiles(files);
+   if(plan.errors.length){
+     folderProgress(plan.errors.join(" ; "),true);
+     return;
+   }
+   const activeDays=plan.days.filter(d=>d.files.length>0||
+     Boolean(d.title?.trim())||Boolean(d.description?.trim()));
+   if(!activeDays.length){
+     folderProgress(t("Ce dossier ne contient pas encore de photos ou de descriptions remplies. Aucun changement effectué.",
+       "No photos or completed descriptions were found. Nothing was changed."),true);
+     return;
+   }
+   const mode=$("admin-folder-mode").value;
+   for(const d of activeDays){
+     const existing=manifest.days.find(x=>x.day===d.day);
+     if(mode==="append"&&existing.media.length+d.files.length>50){
+       folderProgress(t("Jour ","Day ")+d.day+": "+t("plus de 50 médias après ajout.","more than 50 media files after append."),true);
+       return;
+     }
+   }
+   const warning=plan.warnings.length?(" "+plan.warnings.length+
+     t(" fichier(s) ignoré(s)."," file(s) ignored.")):"";
+   const summary=t("Importer ","Import ")+plan.fileCount+t(" média(s) réparti(s) sur "," media across ")+
+     activeDays.length+t(" jour(s), et compléter les descriptions françaises ?",
+       " day(s), and fill French titles and descriptions?")+
+     "\n"+(mode==="replace"?
+       t("Les photos des jours concernés seront remplacées dans le calendrier, mais resteront dans R2.",
+         "Existing day assignments will be replaced, but previous R2 files will remain."):
+       t("Les photos seront ajoutées aux jours existants.","Photos will be appended to existing days."))+warning;
+   if(!window.confirm(summary))return;
+   busy=true;input.disabled=true;
+   $("admin-save").disabled=true;
+   const uploaded=new Map(activeDays.map(d=>[d.day,[]]));
+   let done=0;
+   const total=activeDays.reduce((sum,d)=>sum+d.files.length,0);
+   let uploadError=null;
+   for(const day of activeDays){
+     for(const file of day.files){
+       try{
+         folderProgress(t("Importation des médias","Uploading media")+" "+(++done)+"/"+total+
+           " · "+t("Jour ","Day ")+day.day+" · "+file.name);
+         const result=await api("/api/admin/media",{
+           method:"POST",
+           headers:{"Content-Type":fileMime(file),"X-Filename":encodeURIComponent(file.name)},
+           body:file
+         });
+         uploaded.get(day.day).push(result.media.id);
+       }catch(e){uploadError=t("Échec pour ","Upload failed for ")+file.name+" : "+e.message;break;}
+     }
+     if(uploadError)break;
+   }
+   // Always synchronize with the server after uploads, which alter calendar.json
+   // one file at a time. Never save an out-of-date mediaLibrary over the new one.
+   const latest=(await api("/api/admin/calendar")).manifest;
+   manifest=latest;savedManifest=structuredClone(latest);
+   if(uploadError){
+     renderAll();
+     folderProgress(uploadError+" "+t(
+       "Les fichiers déjà envoyés sont conservés dans la médiathèque sans être affectés. Vérifie avant de réessayer.",
+       "Already uploaded files remain in the media library without day assignments. Check before retrying."),true);
+     return;
+   }
+   for(const d of activeDays){
+     const day=manifest.days.find(x=>x.day===d.day);
+     const ids=uploaded.get(d.day);
+     if(ids.length){
+       day.media=mode==="replace"?ids:[...new Set([...day.media,...ids])];
+     }
+     if(d.title?.trim())day.title.fr=d.title.trim();
+     if(d.description?.trim())day.description.fr=d.description.trim();
+   }
+   selectedDay=activeDays[0].day;
+   libraryFolder="day"+selectedDay;
+   explorerFolder="day"+selectedDay;
+   dirty=true;$("admin-save").classList.add("has-changes");
+   if($("admin-auto-translate").checked)await translatePending();
+   await api("/api/admin/calendar",{
+     method:"PUT",headers:{"Content-Type":"application/json"},
+     body:JSON.stringify(manifest)
+   });
+   savedManifest=structuredClone(manifest);
+   dirty=false;$("admin-save").classList.remove("has-changes");
+   renderAll();renderExplorer();
+   folderProgress(t("Importation terminée : ","Import completed: ")+
+     total+t(" média(s), "," media, ")+activeDays.length+t(" journée(s) actualisée(s).",
+       " day(s) updated."));
+ }catch(e){
+   folderProgress(t("Erreur pendant l'importation : ","Import error: ")+e.message+
+     (dirty?t(" Les changements préparés sont encore affichés, enregistre-les avant de recharger.",
+       " Prepared changes remain visible; save them before reloading."):""),true);
+   if(manifest)renderAll();
+ }finally{
+   busy=false;input.disabled=false;
+   $("admin-save").disabled=false;
+   input.value="";
+ }
+}
 async function upload(files){
  if(!manifest||busy)return;
  writeForm();
@@ -559,6 +679,7 @@ $("admin-save").onclick=save;
 $("admin-status").onclick=status;
 $("admin-library-search").addEventListener("input",()=>manifest&&renderLibrary());
 $("admin-upload-input").addEventListener("change",event=>upload([...event.target.files]));
+$("admin-folder-input").addEventListener("change",event=>importDayFolders([...event.target.files]));
 control.bonus.addEventListener("change",()=>{showBonusForm();markDirty()});
 Object.values(control).forEach(field=>{
  if(field!==control.bonus)field.addEventListener("input",markDirty);
