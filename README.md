@@ -32,6 +32,22 @@ La version précédente contenait 21 journées photographiques et 3 journées sc
 
 Les nouvelles photos sélectionnées dans l'administration sont stockées directement dans R2 (pas dans le dépôt GitHub).
 
+## Galerie grand format, suppressions et remise à zéro
+
+Dans l'administration, **Galerie plein écran** ouvre une médiathèque agrandie avec recherche et filtres (photos, vidéos, non affectés). Une photo peut être agrandie, inspectée, affectée à une journée ou supprimée définitivement après deux confirmations (alerte et saisie de son identifiant).
+
+- **Retirer d'un jour** : délie simplement la photo de cette journée ; elle reste dans R2 et peut être réaffectée.
+- **Supprimer définitivement** : retire le média de toutes les journées, de la médiathèque et supprime son objet R2. Cette opération ne peut pas être annulée.
+- **Reset all** : remet à zéro les 24 journées, leurs affectations, titres et contenus personnalisés, mais conserve **toutes les photographies et vidéos dans R2**. Une double confirmation est demandée. Les cases peuvent rester vides pendant la phase de préparation.
+
+## Traduction automatique français vers anglais
+
+La présentation reste bilingue. Quand le visiteur sélectionne **EN**, les titres, descriptions, légendes, informations et quiz s'affichent dans leur version anglaise.
+
+L'administration dispose de l'option **Traduction anglaise automatique à l'enregistrement**, activée par défaut : toute modification d'un texte français est traduite lors de sa sauvegarde, sauf lorsque la version anglaise a été modifiée manuellement. Le bouton **Traduire FR → EN** permet également de relancer la traduction des champs du jour.
+
+La traduction utilise **Cloudflare Workers AI** et le modèle `@cf/meta/m2m100-1.2b`, via la liaison `AI` dans `wrangler.jsonc`. Elle est susceptible de consommer le quota Workers AI du compte Cloudflare. Si cette ressource n'est pas activée ou que la traduction échoue, l'enregistrement automatique est interrompu afin d'éviter de publier involontairement des descriptions non traduites. Dans ce cas, désactiver la traduction automatique, renseigner la version anglaise manuellement, puis enregistrer.
+
 ## Organisation Cloudflare
 
 - `src/worker.js` : API des 24 journées, des photos, des bonus et de l'administration ;
