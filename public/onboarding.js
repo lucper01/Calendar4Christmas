@@ -3,7 +3,7 @@
 const $=id=>document.getElementById(id);
 const t=(fr,en)=>window.C4C_I18N?.lang==="en"?en:fr;
 const PROFILE_KEY="c4c-quiz-profile-2026";
-const TUTORIAL_KEY="c4c-welcome-seen-2026";
+const TUTORIAL_KEY="c4c-hide-welcome-2026"; // Opt-out only; closing does not disable future tutorials
 let identity=null,scores={},registered=false,busy=false,shown=false;
 try{identity=JSON.parse(localStorage.getItem(PROFILE_KEY)||"null")}catch{}
 function store(){try{localStorage.setItem(PROFILE_KEY,JSON.stringify(identity))}catch{}}
@@ -56,6 +56,8 @@ function renderText(){
  $("welcome-close").setAttribute("aria-label",t("Fermer le tutoriel","Close the introduction"));
  document.querySelector(".welcome-timeline")?.setAttribute("aria-label",t("Fonctionnement du calendrier","How the calendar works"));
  document.querySelector(".welcome-language")?.setAttribute("aria-label",t("Choisir la langue","Choose language"));
+ $("welcome-never-show-text").textContent=t("Ne plus afficher ce tutoriel automatiquement",
+   "Don't show this introduction automatically again");
  $("welcome-title").textContent=t("Bienvenue au Noël du CSGA !","Welcome to Christmas at CSGA!");
  $("welcome-intro").textContent=t("24 jours de souvenirs, de science et de surprises.","24 days of memories, science and surprises.");
  $("welcome-step-one").textContent=t("Une nouvelle case chaque jour à 9 h","A new door every day at 9 am");
@@ -98,7 +100,15 @@ async function register(){
  }catch(e){$("welcome-error").textContent=e.message}
  finally{busy=false;$("welcome-join").disabled=false;}
 }
-function markSeen(){shown=true;try{localStorage.setItem(TUTORIAL_KEY,"yes")}catch{}}
+function markSeen(){
+ shown=true;
+ // Only an affirmative opt-out persists across visits. The old “seen”
+ // preference is intentionally ignored so users can make this choice.
+ try{
+   if($("welcome-never-show").checked)localStorage.setItem(TUTORIAL_KEY,"yes");
+   else localStorage.removeItem(TUTORIAL_KEY);
+ }catch{}
+}
 function saved(day){return scores[String(day)]||null}
 async function answer(day,choice){
  if(!registered||!identity){
@@ -141,11 +151,14 @@ function maybeWelcome(){
  if(shown||!document.body.classList.contains("access-granted"))return;
  shown=true;
  let seen=false;try{seen=localStorage.getItem(TUTORIAL_KEY)==="yes"}catch{}
+ $("welcome-never-show").checked=seen;
  if(!seen)tutorial(true);
 }
 $("welcome-open-link").addEventListener("click",()=>tutorial(true));
 $("welcome-close").addEventListener("click",()=>{markSeen();tutorial(false)});
 $("welcome-skip").addEventListener("click",()=>{markSeen();tutorial(false)});
+$("welcome-dialog").addEventListener("close",markSeen);
+$("welcome-dialog").addEventListener("cancel",()=>markSeen());
 $("welcome-join").addEventListener("click",register);
 $("welcome-nickname").addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();void register();}});
 $("podium-open-link").addEventListener("click",openPodium);
