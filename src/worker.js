@@ -211,30 +211,6 @@ async function adminApi(request,env,path,method,calendar){
   if(!env.MEDIA)return error(503,"Stockage R2 indisponible.");
   if(path==="/api/admin/calendar" && method==="GET")
     return calendar?send({ok:true,manifest:calendar}):error(404,"Manifeste absent.");
-  if(path==="/api/admin/translate" && method==="POST"){
-    if(!originOk(request))return error(403,"Origine non autorisée.");
-    if(!env.AI)return error(503,"Traduction indisponible : liaison Workers AI à configurer.");
-    const body=await readJson(request,24000);
-    if(!body||!Array.isArray(body.texts)||body.texts.length<1||body.texts.length>30||
-      body.texts.some(x=>typeof x!=="string"||x.length>3000))
-      return error(400,"Liste de textes invalide.");
-    const translations=[];
-    for(const input of body.texts){
-      if(!input.trim()){translations.push("");continue;}
-      try{
-        const result=await env.AI.run("@cf/meta/m2m100-1.2b",{
-          text:input,source_lang:"french",target_lang:"english"
-        });
-        const translated=result?.translated_text||result?.translation||result?.text;
-        if(typeof translated!=="string"||!translated.trim())throw Error("Réponse vide.");
-        translations.push(translated.trim());
-      }catch(err){
-        console.error("Calendar4Christmas translation failed",String(err?.message||err));
-        return error(502,"Traduction automatique momentanément indisponible.");
-      }
-    }
-    return send({ok:true,translations});
-  }
   if(path==="/api/admin/reset-all" && method==="POST"){
     if(!originOk(request))return error(403,"Origine non autorisée.");
     if(!calendar)return error(404,"Manifeste introuvable.");
