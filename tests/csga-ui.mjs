@@ -51,4 +51,21 @@ assert.ok(adminJS.includes("previewDayFolders"),"Preview before upload");
 assert.ok(adminJS.includes('admin-import-start'),"Explicit user action to import");
 assert.ok(parser.includes("numeric:true"),"Natural numeric ordering fallback");
 assert.ok(i18n.includes('day_story_label:"TODAY’S MEMORY"'),"Bilingual day story");
+
+const welcome=readFileSync("public/onboarding.js","utf8");
+assert.ok(html.includes('class="welcome-language"'),"Welcome has built-in FR/EN selector");
+assert.ok(html.includes('data-lang="fr"')&&html.includes('data-lang="en"'),"Language options remain tied to global i18n controls");
+assert.ok(html.includes('class="welcome-content"'),"Two-panel editorial tutorial");
+assert.ok(html.includes('id="podium-eyebrow"'),"Podium has a redesigned illustrated header");
+assert.ok(welcome.includes('$("welcome-signature-text").textContent=t('),"Welcome masthead has bilingual text");
+assert.ok(welcome.includes('$("podium-subtitle").textContent=t('),"Podium subtitle has bilingual text");
+assert.ok(html.includes('id="day-quiz-panel"'),"Daily quiz owns a dedicated container outside photo gallery");
+assert.ok(secure.includes('function displayDayQuiz(day)')&&secure.includes('panel.replaceChildren(renderBonus(Number(day)))'),"QCM rendered independently from photo slides");
+assert.ok(!secure.includes('gallery.append(renderBonus('),"Photo navigation cannot hide or recreate the QCM");
+assert.ok(app.includes('window.C4C_SECURE?.displayDayQuiz(day)'),"QCM shown on every door even if album metadata is unavailable");
+assert.ok(styles.includes('.day-quiz-panel .daily-bonus'),"QCM clearly visible and styled");
+assert.ok(styles.includes('@keyframes c4c-door-gleam'),"Light animation for door opening");
+assert.ok(app.includes('el.classList.add("is-opening")'),"Calendar triggers opening animation");
+assert.ok(i18n.includes('quiz_unavailable:"The science question could not be loaded.'),"Error message translated");
+
 console.log("PASS: premium responsive Noël au CSGA design, shared story and reviewed folder importer");
