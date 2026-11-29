@@ -13,13 +13,15 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Fraunces:opsz,wght,SOFT,WONK@9..144,500,0,1;9..144,600,0,1;9..144,700,0,1&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./styles.css?v=17">
+  <link rel="stylesheet" href="./styles.css?v=20">
   <script defer src="./i18n.js?v=14"></script>
   <script defer src="./access.js?v=7"></script>
   <script defer src="./surprises.js?v=7"></script>
   <script defer src="./surprises.en.js?v=7"></script>
-  <script defer src="./secure-client.js?v=14"></script>
-  <script defer src="./app.js?v=15"></script>
+  <script defer src="./daily-quizzes.js?v=20"></script>
+  <script defer src="./secure-client.js?v=20"></script>
+  <script defer src="./app.js?v=20"></script>
+  <script defer src="./onboarding.js?v=20"></script>
   <title>Noël au CSGA | Calendar4Christmas 2026</title>
 </head>
 <body class="access-locked calendar-only-layout">
@@ -60,6 +62,8 @@
         <span class="brand-text">Calendar<span>4</span>Christmas <small data-i18n="brand_subtitle">NOËL AU CSGA</small></span>
       </a>
       <nav class="header-actions" aria-label="Options du calendrier"><div class="language-picker" role="group" aria-label="Language / Langue"><button type="button" data-lang="fr" aria-pressed="true">FR</button><span aria-hidden="true">/</span><button type="button" data-lang="en" aria-pressed="false">EN</button></div>
+        <button class="calendar-mini-action" id="welcome-open-link" type="button" aria-label="Revoir le tutoriel" title="Comment jouer ?">?</button>
+        <button class="calendar-mini-action" id="podium-open-link" type="button" aria-label="Voir le podium des QCM" title="Podium QCM">🏆</button>
         <span class="edition">2026</span>
         <button class="lock-button" id="lock-again" type="button" data-i18n-aria="lock_title" title="Verrouiller le calendrier"><span aria-hidden="true">✦</span> <span data-i18n="lock">Verrouiller</span></button>
         <button class="icon-button" id="sound-toggle" type="button" aria-label="Activer les sons" aria-pressed="false" title="Activer les sons">
@@ -127,6 +131,36 @@
         <button id="demo-code-submit" type="submit" class="main-button" data-i18n="demo_activate">Activer la démo</button>
       </div>
     </form>
+  </dialog>
+  <dialog id="welcome-dialog" class="welcome-dialog" aria-labelledby="welcome-title">
+    <div class="welcome-shell">
+      <button class="welcome-close" id="welcome-close" type="button" aria-label="Fermer">×</button>
+      <span class="welcome-kicker">✦ NOËL AU CSGA · 2026</span>
+      <div class="welcome-symbol" aria-hidden="true">🎄</div>
+      <h2 id="welcome-title">Bienvenue au Noël du CSGA !</h2>
+      <p id="welcome-intro">24 jours de souvenirs, de science et de surprises.</p>
+      <div class="welcome-steps">
+        <div class="welcome-step"><span class="welcome-step-icon" aria-hidden="true">🕘</span><div><h3 id="welcome-step-one">Une nouvelle case chaque jour à 9 h</h3><p id="welcome-step-one-body">Du 1er au 24 décembre, une case s’ouvre à 9 h, heure de Paris.</p></div></div>
+        <div class="welcome-step"><span class="welcome-step-icon" aria-hidden="true">📸</span><div><h3 id="welcome-step-two">Un souvenir et un QCM scientifique</h3><p id="welcome-step-two-body">Chaque journée dévoile des photos et une question scientifique.</p></div></div>
+        <div class="welcome-step"><span class="welcome-step-icon" aria-hidden="true">🏆</span><div><h3 id="welcome-step-three">Un podium après les 24 jours</h3><p id="welcome-step-three-body">Le classement sera dévoilé le 25 décembre à 9 h.</p></div></div>
+      </div>
+      <label class="welcome-nickname-label" for="welcome-nickname" id="welcome-nickname-label">Ton pseudonyme pour participer au podium</label>
+      <input id="welcome-nickname" type="text" maxlength="24" autocomplete="nickname" placeholder="Ex. RenneCurieux">
+      <p class="welcome-error" id="welcome-error" role="alert"></p>
+      <div class="welcome-actions">
+        <button type="button" class="main-button" id="welcome-join">Participer et commencer</button>
+        <button type="button" class="secondary-button" id="welcome-skip">Explorer sans participer</button>
+      </div>
+      <p class="welcome-score" id="quiz-personal-score" aria-live="polite"></p>
+    </div>
+  </dialog>
+  <dialog id="podium-dialog" class="podium-dialog" aria-labelledby="podium-title">
+    <div class="podium-shell">
+      <button type="button" class="welcome-close" id="podium-close" aria-label="Fermer le podium">×</button>
+      <div class="podium-graphic" aria-hidden="true">🏆</div>
+      <h2 id="podium-title">Le podium de Noël</h2>
+      <div id="podium-content" class="podium-content" aria-live="polite"></div>
+    </div>
   </dialog>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <div class="confetti-layer" id="confetti-layer" aria-hidden="true"></div>

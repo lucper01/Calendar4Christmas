@@ -6,11 +6,11 @@
   <meta name="theme-color" content="#10342e">
   <title>Noël au CSGA | Administration Calendar4Christmas</title>
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/styles.css?v=14">
+  <link rel="stylesheet" href="/styles.css?v=18">
   <link rel="stylesheet" href="/admin.css?v=14">
   <script defer src="/i18n.js?v=14"></script>
   <script defer src="/import-folders.js?v=16"></script>
-  <script defer src="/admin.js?v=16"></script>
+  <script defer src="/admin.js?v=18"></script>
 </head>
 <body class="admin-body">
   <header class="admin-topbar">
@@ -34,10 +34,10 @@
         <button id="admin-explore" class="admin-quiet-button" type="button">⛶ Galerie plein écran</button>
         <button id="admin-reset-all" class="admin-danger-button" type="button" title="Efface définitivement les 24 jours et les fichiers de la médiathèque R2">Reset all · galerie comprise</button>
         <button id="admin-status" class="admin-quiet-button" type="button">Vérifier les fichiers</button>
-        <label class="admin-auto-translate"><input id="admin-auto-translate" type="checkbox" checked>
-          <span id="admin-auto-translate-text">Traduire automatiquement en anglais</span>
+        <button id="admin-export-translations" class="admin-quiet-button" type="button">Exporter les textes FR/EN</button>
+        <label class="admin-quiet-button" for="admin-import-translations" id="admin-import-translations-label" style="cursor:pointer">Importer les traductions corrigées
+          <input id="admin-import-translations" type="file" accept=".json,application/json" hidden>
         </label>
-        <button id="admin-translate" class="admin-quiet-button" type="button">Traduire FR → EN</button>
         <button id="admin-save" class="main-button" type="button">Enregistrer les changements</button>
       </div>
     </div>
@@ -63,7 +63,7 @@
         </div>
         <div class="admin-field-row">
           <label> <span id="admin-desc-fr-label">Description commune aux photos · Français</span><textarea id="admin-desc-fr" rows="6"></textarea></label>
-          <label> <span id="admin-desc-en-label">One description for all photos · English</span><textarea id="admin-desc-en" rows="6"></textarea></label>
+          <label> <span id="admin-desc-en-label">Description commune · Anglais (rédaction manuelle)</span><textarea id="admin-desc-en" rows="6"></textarea></label>
         </div>
         <div class="admin-panel-heading admin-subheading"><h3 id="admin-selected-heading">Photos de cette journée</h3><span id="admin-media-help">Utilisez les flèches pour réordonner.</span></div>
         <div id="admin-selected-media" class="admin-selected-media"></div>

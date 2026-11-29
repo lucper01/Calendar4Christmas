@@ -18,6 +18,7 @@
   const state = readState();
   let demo = false;
   const previewPicks = {};
+  const previewOpened = new Set(); // session-only visual state, never persisted
   let activeDay = null;
   let toastTimer = null;
   let audio = null;
@@ -43,15 +44,17 @@
 
   function parisDate(now = new Date()) {
     const parts = new Intl.DateTimeFormat("en-GB", {
-      timeZone: TIME_ZONE, year:"numeric", month:"2-digit", day:"2-digit"
+      timeZone: TIME_ZONE, year:"numeric", month:"2-digit", day:"2-digit",
+      hour:"2-digit",minute:"2-digit",hourCycle:"h23"
     }).formatToParts(now);
     const part = key => Number(parts.find(p => p.type === key).value);
-    return {year:part("year"),month:part("month"),day:part("day")};
+    return {year:part("year"),month:part("month"),day:part("day"),hour:part("hour"),minute:part("minute")};
   }
 
   function officiallyUnlocked(day, now = parisDate()) {
     if (now.year > YEAR) return true;
-    return now.year === YEAR && now.month === 12 && now.day >= day;
+    return now.year===YEAR && now.month===12 &&
+      (now.day>day || (now.day===day && now.hour>=9));
   }
 
   function eligible(day) { return demo || officiallyUnlocked(day); }
@@ -108,10 +111,13 @@
   function updateCountdown(today = parisDate()) {
     let target, label;
     if (today.year < YEAR || (today.year === YEAR && today.month < 12)) {
-      target = new Date("2026-11-30T23:00:00Z");
+      target = new Date("2026-12-01T08:00:00Z");
       label = t("countdown_first");
-    } else if (today.year === YEAR && today.month === 12 && today.day < 24) {
-      target = new Date(Date.UTC(YEAR, 11, today.day, 23, 0, 0));
+    } else if (today.year === YEAR && today.month === 12 &&
+      (today.day < 24 || (today.day===24 && today.hour<9))) {
+      // December is CET in Paris, so 09:00 local is 08:00 UTC.
+      const nextDay=today.hour<9?today.day:today.day+1;
+      target = new Date(Date.UTC(YEAR, 11, nextDay, 8, 0, 0));
       label = t("countdown_next");
     } else {
       $("countdown").textContent = "24 / 24";
@@ -140,7 +146,7 @@
   function makeDoor(day) {
     const today = parisDate();
     const unlocked = eligible(day);
-    const opened = state.opened.includes(day);
+    const opened = state.opened.includes(day) || (demo && previewOpened.has(day));
     const preview = demo && !officiallyUnlocked(day, today);
     const current = officiallyUnlocked(day, today) && today.year === YEAR && today.month === 12 && today.day === day;
     const el = document.createElement("button");
@@ -155,7 +161,18 @@
     el.querySelector(".door-number").textContent = String(day).padStart(2,"0");
     el.querySelector(".door-date").textContent=t("december");
     el.querySelector(".door-icon").textContent = icon;
-    el.querySelector(".door-status").textContent = status;
+    el.querySelector(".door-status").textContent = opened ? "" : status;
+    if(opened){
+      // The physical door remains visible as an open panel, rather than a label.
+      // Accessible name and tooltip still describe the completed state.
+      el.classList.add("has-open-door");
+      const hinge=document.createElement("span");
+      hinge.className="door-open-panel";
+      hinge.setAttribute("aria-hidden","true");
+      hinge.innerHTML='<span class="door-open-number"></span><span class="door-open-handle"></span>';
+      hinge.querySelector(".door-open-number").textContent=String(day).padStart(2,"0");
+      el.appendChild(hinge);
+    }
     el.addEventListener("click", () => {
       if (!eligible(day)) {
         play("locked");
@@ -233,12 +250,15 @@
 
   function openDoor(day) {
     activeDay = day;
-    const wasOpened = state.opened.includes(day);
+    const wasOpened = state.opened.includes(day) || (demo && previewOpened.has(day));
     const album = window.C4C_SECURE?.getDay(day);
     const isAlbum = album?.type==="album";
     const item = isAlbum ? null : draw(day);
     // Demo allows verifying all media without marking future doors officially opened.
-    if (officiallyUnlocked(day) && !wasOpened) {
+    if (demo) {
+      // Visually open every tested door without changing official progression.
+      previewOpened.add(day);
+    } else if (officiallyUnlocked(day) && !wasOpened) {
       state.opened.push(day);
       state.opened.sort((a,b) => a-b);
       persist();
@@ -413,7 +433,10 @@
   $("surprise-dialog").addEventListener("close", () => { activeDay = null; });
   window.addEventListener("c4c:calendar", ()=>{
     const nextDemo=window.C4C_SECURE?.demo===true;
-    if(demo && !nextDemo) Object.keys(previewPicks).forEach(key=>delete previewPicks[key]);
+    if(demo && !nextDemo) {
+      Object.keys(previewPicks).forEach(key=>delete previewPicks[key]);
+      previewOpened.clear(); // Exit demo restores official door appearance.
+    }
     demo=nextDemo;
     updateDemoButton();
     renderGrid();

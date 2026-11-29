@@ -63,49 +63,56 @@
     image.alt=localized(item.alt)||t("image_alt");
     return image;
   }
-  function scienceBonus(day){
-    const source=Array.isArray(window.SURPRISES)?window.SURPRISES:[];
-    if(!source.length)return {type:"info",title:{fr:"À découvrir",en:"Discover"},
-      body:{fr:"Une petite surprise scientifique quotidienne.",en:"A small daily science surprise."}};
-    const index=((day*17+5)%source.length);
-    const base=source[index];
-    const translation=window.C4C_I18N?.lang==="en"?window.C4C_SURPRISES_EN?.[index]:null;
-    return {...base,...(translation||{}),type:base.type==="quiz"?"quiz":"info",
-      title:translation?.title||base.title,body:translation?.body||base.body,
-      question:translation?.question||translation?.body||base.body};
-  }
+  // All 24 science surprises are curated QCMs, independently of album content.
   function renderBonus(day){
     const area=make("section","daily-bonus");
-    const label=make("div","daily-bonus-eyebrow",t("daily_bonus"));
-    area.append(label);
-    const isDefault=!currentAlbum?.bonus||currentAlbum.bonus.type==="surprise";
-    const bonus=isDefault?scienceBonus(day):currentAlbum.bonus;
-    if(bonus.type==="none")return make("div","daily-bonus-empty","");
-    if(bonus.type==="quiz"){
-      const question=localized(bonus.question)||bonus.body||bonus.title||t("quiz");
-      area.append(make("h3","daily-bonus-heading",question));
-      const opts=isDefault?bonus.options||[]:bonus.options?.[window.C4C_I18N?.lang||"fr"]||bonus.options?.fr||[];
-      const container=make("div","daily-bonus-options");
-      const exp=make("p","daily-bonus-explanation");
-      exp.hidden=true;
-      opts.forEach((value,index)=>{
-        const button=make("button","daily-bonus-choice",String.fromCharCode(65+index)+". "+value);
-        button.type="button";
-        button.addEventListener("click",()=>{
-          container.querySelectorAll("button").forEach((node,i)=>{
-            node.disabled=true;
-            node.classList.add(i===bonus.correctIndex||i===bonus.correct?"is-correct":i===index?"is-wrong":"is-muted");
-          });
-          exp.textContent=localized(bonus.explanation) || bonus.explanation || "";
-          exp.hidden=!exp.textContent;
-        });
-        container.append(button);
+    area.append(make("div","daily-bonus-eyebrow",t("daily_bonus")));
+    const quiz=window.C4C_DAILY_QUIZZES?.[day-1];
+    if(!quiz)return area;
+    area.append(make("h3","daily-bonus-heading",localized(quiz.question)));
+    const options=quiz.options?.[window.C4C_I18N?.lang||"fr"]||quiz.options?.fr||[];
+    const container=make("div","daily-bonus-options");
+    const result=make("p","daily-bonus-explanation");
+    result.hidden=true;
+    const buttons=[];
+    function showResult(answer,correctIndex,correct,preview=false){
+      buttons.forEach((button,index)=>{
+        button.disabled=true;
+        button.classList.add(preview?"is-muted":index===correctIndex?"is-correct":index===answer?"is-wrong":"is-muted");
       });
-      area.append(container,exp);
-    }else{
-      area.append(make("h3","daily-bonus-heading",localized(bonus.title)||bonus.title||t("science")));
-      const detail=localized(bonus.body)||bonus.body||"";
-      if(detail)area.append(make("p","daily-bonus-text",detail));
+      if(preview){
+        result.textContent=t("Essai de démonstration : aucun point n’est enregistré.","Preview attempt: no score is recorded.");
+      }else{
+        result.textContent=(correct?t("Bonne réponse ! ","Correct! "):t("Pas tout à fait. ","Not quite. "))+localized(quiz.explanation);
+      }
+      result.hidden=false;
+    }
+    options.forEach((option,index)=>{
+      const button=make("button","daily-bonus-choice",String.fromCharCode(65+index)+". "+option);
+      button.type="button";buttons.push(button);
+      button.addEventListener("click",async()=>{
+        if(window.C4C_SECURE?.demo){
+          showResult(index,null,false,true);
+          return;
+        }
+        buttons.forEach(b=>{b.disabled=true});
+        try{
+          const saved=await window.C4C_PLAYERS.answer(day,index);
+          showResult(saved.choice,saved.correctIndex,saved.correct);
+        }catch(err){
+          buttons.forEach(b=>{b.disabled=false});
+          result.textContent=err.message||t("Réponse non enregistrée. Réessaie.","Answer not saved. Please try again.");
+          result.hidden=false;
+        }
+      });
+      container.append(button);
+    });
+    area.append(container,result);
+    const saved=window.C4C_PLAYERS?.saved(day);
+    if(saved && Number.isInteger(saved.choice)){
+      buttons.forEach((b,i)=>{b.disabled=true;b.classList.add(i===saved.choice?(saved.correct?"is-correct":"is-wrong"):"is-muted")});
+      result.textContent=t("Réponse déjà enregistrée pour cette journée.","You have already answered today's question.");
+      result.hidden=false;
     }
     return area;
   }
@@ -116,6 +123,7 @@
     const items=currentAlbum.media||[];
     if(!items.length) {
       gallery.append(make("p","album-empty",t("no_photos")));
+      gallery.append(renderBonus(currentAlbum.day));
       return;
     }
     currentSlide=Math.max(0,Math.min(currentSlide,items.length-1));

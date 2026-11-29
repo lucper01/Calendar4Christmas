@@ -1,3 +1,4 @@
+import {DAILY_ANSWERS,LEADERBOARD_PREFIX,isQuizReleased,isPodiumReleased,parisParts} from "./quiz-answers.js";
 /**
  * Calendar4Christmas - Cloudflare Worker serving photo albums from private R2.
  *
@@ -49,7 +50,7 @@ async function demoCookie(enabled,env) {
 const PUBLIC_FILES = new Set([
   "/", "/index.html", "/styles.css", "/access.js", "/app.js", "/i18n.js",
   "/surprises.js", "/surprises.en.js", "/secure-client.js", "/sw.js",
-  "/manifest.webmanifest", "/assets/favicon.svg", "/admin.html", "/admin.js", "/admin.css", "/import-folders.js", 
+  "/manifest.webmanifest", "/assets/favicon.svg", "/admin.html", "/admin.js", "/admin.css", "/import-folders.js", "/daily-quizzes.js", "/onboarding.js", 
 ]);
 const BASE_HEADERS = {
   "Cache-Control": "private, no-store, max-age=0",
@@ -68,10 +69,14 @@ const originOk = request => {
 };
 function released(day) {
   const parts=new Intl.DateTimeFormat("en-GB",{
-    timeZone:"Europe/Paris",year:"numeric",month:"numeric",day:"numeric"
+    timeZone:"Europe/Paris",year:"numeric",month:"numeric",day:"numeric",hour:"2-digit",
+    hourCycle:"h23"
   }).formatToParts(new Date());
-  const values=Object.fromEntries(parts.filter(x=>["year","month","day"].includes(x.type)).map(x=>[x.type,Number(x.value)]));
-  return values.year>YEAR || (values.year===YEAR && values.month===12 && values.day>=day);
+  const values=Object.fromEntries(parts.filter(x=>["year","month","day","hour"].includes(x.type)).map(x=>[x.type,Number(x.value)]));
+  if(values.year>YEAR)return true;
+  if(values.year<YEAR)return false;
+  if(values.month!==12)return false;
+  return values.day>day || (values.day===day && values.hour>=9);
 }
 
 const MEDIA_PREFIX = "media/";
@@ -211,30 +216,6 @@ async function adminApi(request,env,path,method,calendar){
   if(!env.MEDIA)return error(503,"Stockage R2 indisponible.");
   if(path==="/api/admin/calendar" && method==="GET")
     return calendar?send({ok:true,manifest:calendar}):error(404,"Manifeste absent.");
-  if(path==="/api/admin/translate" && method==="POST"){
-    if(!originOk(request))return error(403,"Origine non autorisée.");
-    if(!env.AI)return error(503,"Traduction indisponible : liaison Workers AI à configurer.");
-    const body=await readJson(request,24000);
-    if(!body||!Array.isArray(body.texts)||body.texts.length<1||body.texts.length>30||
-      body.texts.some(x=>typeof x!=="string"||x.length>3000))
-      return error(400,"Liste de textes invalide.");
-    const translations=[];
-    for(const input of body.texts){
-      if(!input.trim()){translations.push("");continue;}
-      try{
-        const result=await env.AI.run("@cf/meta/m2m100-1.2b",{
-          text:input,source_lang:"french",target_lang:"english"
-        });
-        const translated=result?.translated_text||result?.translation||result?.text;
-        if(typeof translated!=="string"||!translated.trim())throw Error("Réponse vide.");
-        translations.push(translated.trim());
-      }catch(err){
-        console.error("Calendar4Christmas translation failed",String(err?.message||err));
-        return error(502,"Traduction automatique momentanément indisponible.");
-      }
-    }
-    return send({ok:true,translations});
-  }
   if(path==="/api/admin/reset-all" && method==="POST"){
     if(!originOk(request))return error(403,"Origine non autorisée.");
     if(!calendar)return error(404,"Manifeste introuvable.");
@@ -380,6 +361,101 @@ async function adminApi(request,env,path,method,calendar){
   }
   return error(404,"Route administrateur inconnue.");
 }
+async function tokenHash(secret){
+ const bytes=new Uint8Array(await crypto.subtle.digest("SHA-256",encoder.encode(secret)));
+ return [...bytes].map(n=>n.toString(16).padStart(2,"0")).join("");
+}
+function safeNickname(text){
+ if(typeof text!=="string")return null;
+ const name=text.trim().replace(/\s+/g," ");
+ return name.length>=2&&name.length<=24&&!/[<>\u0000-\u001f]/.test(name)?name:null;
+}
+async function playerFromRequest(env,body){
+ if(typeof body?.playerId!=="string"||!/^[0-9a-f-]{36}$/.test(body.playerId) ||
+    typeof body?.token!=="string"||!/^[0-9a-f]{64}$/.test(body.token))return null;
+ const object=await env.MEDIA.get(LEADERBOARD_PREFIX+body.playerId+".json");
+ if(!object)return null;
+ const player=await object.json();
+ if(player.id!==body.playerId||player.tokenHash!==await tokenHash(body.token))return null;
+ return {player,object};
+}
+function publicPlayer(p){
+ const answers=Object.fromEntries(Object.entries(p.answers||{}).map(([day,value])=>
+   [day,{choice:value.choice,correct:value.correct}]));
+ return {nickname:p.nickname,answers,score:Object.values(answers).filter(x=>x.correct).length,
+   attempts:Object.keys(answers).length};
+}
+async function quizApi(request,env,path,method){
+ if(!env.MEDIA)return error(503,"Stockage indisponible.");
+ if(path==="/api/quiz/podium"&&method==="GET"){
+   if(!isPodiumReleased())return send({ok:true,revealed:false,unlock:"2026-12-25T09:00:00 Europe/Paris"});
+   const participants=[];
+   let cursor;
+   for(let page=0;page<100;page++){
+     const result=await env.MEDIA.list({prefix:LEADERBOARD_PREFIX,limit:500,...(cursor?{cursor}:{})});
+     for(const item of result.objects){
+       const record=await env.MEDIA.get(item.key);
+       if(!record)continue;
+       try{
+         const p=await record.json();
+         const answers=Object.values(p.answers||{});
+         if(answers.length)participants.push({nickname:p.nickname,
+           score:answers.filter(x=>x.correct).length,attempts:answers.length,id:p.id});
+       }catch{}
+     }
+     if(!result.truncated||!result.cursor)break;
+     cursor=result.cursor;
+   }
+   participants.sort((a,b)=>b.score-a.score||b.attempts-a.attempts||a.nickname.localeCompare(b.nickname,"fr"));
+   let currentRank=0,previousScore=null;
+   const ranking=participants.map((p,i)=>{
+     if(p.score!==previousScore){currentRank=i+1;previousScore=p.score;}
+     return {...p,rank:currentRank};
+   }).filter(p=>p.rank<=3).map(({id,...rest})=>rest);
+   return send({ok:true,revealed:true,podium:ranking,participants:participants.length});
+ }
+ if(method!=="POST")return error(405,"Méthode non autorisée.");
+ if(!originOk(request))return error(403,"Origine non autorisée.");
+ const body=await readJson(request,2048);
+ if(!body)return error(400,"Requête invalide.");
+ if(path==="/api/quiz/register"){
+   const nickname=safeNickname(body.nickname);
+   if(!nickname)return error(400,"Pseudonyme : 2 à 24 caractères.");
+   const id=crypto.randomUUID();
+   const token=[...crypto.getRandomValues(new Uint8Array(32))].map(x=>x.toString(16).padStart(2,"0")).join("");
+   const player={id,nickname,tokenHash:await tokenHash(token),answers:{},
+     createdAt:new Date().toISOString()};
+   await env.MEDIA.put(LEADERBOARD_PREFIX+id+".json",JSON.stringify(player),{
+     httpMetadata:{contentType:"application/json"}
+   });
+   return send({ok:true,playerId:id,token,nickname});
+ }
+ const found=await playerFromRequest(env,body);
+ if(!found)return error(401,"Profil non reconnu. Inscris-toi à nouveau.");
+ const {player,object}=found;
+ if(path==="/api/quiz/me")return send({ok:true,...publicPlayer(player)});
+ if(path==="/api/quiz/answer"){
+   const day=body.day,choice=body.choice;
+   if(!Number.isInteger(day)||day<1||day>24||!Number.isInteger(choice)||choice<0||choice>2)
+     return error(400,"Réponse invalide.");
+   if(!isQuizReleased(day))return error(403,"Le QCM n'est pas encore ouvert (9 h, heure de Paris).");
+   if(await demoEnabled(request,env))return error(403,"Les réponses en mode démo ne comptent pas.");
+   const existing=player.answers?.[day];
+   if(existing)return send({ok:true,alreadyAnswered:true,correct:existing.correct,
+     choice:existing.choice,correctIndex:DAILY_ANSWERS[day-1],...publicPlayer(player)});
+   const correct=choice===DAILY_ANSWERS[day-1];
+   const next={...player,answers:{...(player.answers||{}),[day]:{
+     choice,correct,answeredAt:new Date().toISOString()
+   }}};
+   const options={httpMetadata:{contentType:"application/json"}};
+   if(object.etag)options.onlyIf={etagMatches:object.etag};
+   const saved=await env.MEDIA.put(LEADERBOARD_PREFIX+player.id+".json",JSON.stringify(next),options);
+   if(object.etag && !saved)return error(409,"Réponse déjà en cours d’enregistrement, recharge la page.");
+   return send({ok:true,alreadyAnswered:false,correct,choice,
+     correctIndex:DAILY_ANSWERS[day-1],...publicPlayer(next)});
+ }
+ return error(404,"Service QCM inconnu.");
+}
 async function api(request,env) {
   const path=new URL(request.url).pathname,method=request.method;
   if(path==="/api/demo"){
@@ -403,6 +479,7 @@ async function api(request,env) {
   if(path==="/api/health"&&method==="GET"){
     return send({ok:true,worker:true,r2Bound:Boolean(env.MEDIA),storageReady:Boolean(await loadManifest(env))});
   }
+  if(path.startsWith("/api/quiz/"))return quizApi(request,env,path,method);
   const calendar=await loadManifest(env);
   if(path.startsWith("/api/admin/"))return adminApi(request,env,path,method,calendar);
   if(path==="/api/calendar"&&method==="GET"){

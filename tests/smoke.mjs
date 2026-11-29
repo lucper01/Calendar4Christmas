@@ -19,10 +19,10 @@ const entries=new Map([["calendar.json",original],...images]);
 const MEDIA={
  get:async(key)=>{if(!entries.has(key))return null;
   const content=entries.get(key);
-  if(key==="calendar.json")return {json:async()=>structuredClone(content)};
+  if(key==="calendar.json"||key.startsWith("leaderboard/players/"))return {json:async()=>structuredClone(content),etag:"test-etag"};
   return {body:new Blob([content]).stream(),size:content.byteLength,httpEtag:'"test"',
    writeHttpMetadata:headers=>headers.set("Content-Type","image/jpeg")};},
- put:async(key,value)=>{entries.set(key,typeof value==="string"?JSON.parse(value):new Uint8Array(value));},
+ put:async(key,value)=>{entries.set(key,typeof value==="string"?JSON.parse(value):new Uint8Array(value));return {etag:"test-etag"};},
  head:async(key)=>entries.has(key)?{key}:null,
  delete:async(keys)=>{for(const key of Array.isArray(keys)?keys:[keys])entries.delete(key)},
  list:async({prefix="",limit=500}={})=>({
@@ -52,8 +52,8 @@ assert.ok(regular.days.every(d=>d.type==="album"),"All 24 days have media");
 const dateParts=Object.fromEntries(new Intl.DateTimeFormat("en-GB",{
  timeZone:"Europe/Paris",year:"numeric",month:"numeric",day:"numeric"
 }).formatToParts(new Date()).map(x=>[x.type,Number(x.value)]));
-const released=dateParts.year>2026||(dateParts.year===2026&&dateParts.month===12&&dateParts.day>=1);
-assert.equal((await call("/api/day/1")).status,released?200:403);
+const parisHour=Number(new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Paris",hour:"2-digit",hourCycle:"h23"}).format(new Date()));
+const released=dateParts.year>2026||(dateParts.year===2026&&dateParts.month===12&&(dateParts.day>1||(dateParts.day===1&&parisHour>=9)));assert.equal((await call("/api/day/1")).status,released?200:403);
 assert.equal((await call("/api/admin/calendar")).status,403);
 assert.equal((await call("/api/admin/calendar",{headers:{"Cookie":"c4c_demo=1"}})).status,403);
 assert.equal((await call("/api/admin/calendar",{headers:{"Cookie":"c4c_demo=9999999999."+("0".repeat(64))}})).status,403);
@@ -114,10 +114,8 @@ assert.equal(state.manifest.mediaLibrary.length,updated.mediaLibrary.length+1);
 state.manifest.days[23].media.push(up.media.id);
 assert.equal((await json("/api/admin/calendar","PUT",state.manifest,token)).status,200);
 assert.equal((await call("/api/admin/status",{headers:token})).status,200);
-// Cloudflare Workers AI translation must be available for FR/EN authoring.
-const translated=await json("/api/admin/translate","POST",{texts:["Bonjour à tous","La science du jour"]},token);
-assert.equal(translated.status,200);
-assert.deepEqual((await translated.json()).translations,["EN: Bonjour à tous","EN: La science du jour"]);
+// Machine translation is deliberately disabled; English content is editorial.
+assert.equal((await json("/api/admin/translate","POST",{texts:["Bonjour"]},token)).status,404);
 // Refuse destructive deletion without explicit matching media-ID confirmation.
 assert.equal((await json("/api/admin/media/"+up.media.id,"DELETE",{confirm:"wrong"},token)).status,400);
 const deletion=await json("/api/admin/media/"+up.media.id,"DELETE",{confirm:up.media.id},token);
@@ -153,16 +151,36 @@ assert.equal(exit.status,200);
 assert.match(exit.headers.get("Set-Cookie"),/Max-Age=0/);
 const cleared={"Cookie":exit.headers.get("Set-Cookie").split(";")[0]};
 assert.equal((await call("/api/admin/calendar",{headers:cleared})).status,403);
-assert.equal((await call("/api/day/24",{headers:cleared})).status,dateParts.year>2026||(dateParts.year===2026&&dateParts.month===12&&dateParts.day>=24)?200:403);
+assert.equal((await call("/api/day/24",{headers:cleared})).status,dateParts.year>2026||(dateParts.year===2026&&dateParts.month===12&&(dateParts.day>24||(dateParts.day===24&&parisHour>=9)))?200:403);
 assert.equal((await call("/api/admin/calendar",{method:"PUT",headers:{...token,"Origin":"https://evil.invalid"},body:"{}"})).status,403);
+// Private, immutable one-attempt-per-day leaderboard.
+assert.equal((await call("/daily-quizzes.js")).status,200);
+assert.equal((await call("/onboarding.js")).status,200);
+const created=await json("/api/quiz/register","POST",{nickname:"Renne Test"});
+assert.equal(created.status,200);
+const identity=await created.json();
+assert.match(identity.playerId,/^[0-9a-f-]{36}$/);
+const creds={playerId:identity.playerId,token:identity.token};
+const me=await json("/api/quiz/me","POST",creds);
+assert.equal(me.status,200);
+assert.equal((await me.json()).score,0);
+const answer=await json("/api/quiz/answer","POST",{...creds,day:1,choice:0});
+assert.equal(answer.status,released?200:403);
+if(released)assert.equal((await (await json("/api/quiz/answer","POST",{...creds,day:1,choice:1})).json()).alreadyAnswered,true);
+const podium=await (await call("/api/quiz/podium")).json();
+const podiumReleased=dateParts.year>2026||(dateParts.year===2026&&dateParts.month===12&&(dateParts.day>25||(dateParts.day===25&&parisHour>=9)));
+assert.equal(podium.revealed,podiumReleased);
 const scope={window:{}};
 vm.runInNewContext(readFileSync("public/surprises.js","utf8"),scope);
 vm.runInNewContext(readFileSync("public/surprises.en.js","utf8"),scope);
 assert.equal(scope.window.SURPRISES.length,47);
 assert.equal(scope.window.C4C_SURPRISES_EN.length,47);
+vm.runInNewContext(readFileSync("public/daily-quizzes.js","utf8"),scope);
+assert.equal(scope.window.C4C_DAILY_QUIZZES.length,24);
+assert.ok(scope.window.C4C_DAILY_QUIZZES.every(q=>q.options.fr.length===3 && q.options.en.length===3));
 for(const path of ["public/app.js","public/admin.js","public/secure-client.js","src/worker.js"]){
  assert.ok(readFileSync(path,"utf8").length>1000);
 }
 assert.ok(readFileSync("public/index.html","utf8").includes('id="admin-link"'));
 assert.ok(readFileSync("public/admin.html","utf8").includes('id="admin-days"'));
-console.log("PASS: fullscreen-ready calendar admin, media deletion, reset-all deleting R2 gallery, translations and demo access");
+console.log("PASS: fullscreen-ready calendar admin, media deletion, reset-all deleting R2 gallery, 24 scored bilingual QCMs and demo access");

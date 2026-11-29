@@ -32,6 +32,13 @@ assert.ok(styles.includes("body.visitor-calendar .site-footer"),"Visitor landing
 assert.ok(styles.includes("body.visitor-calendar .calendar-grid{grid-template-columns:repeat(3"),"Mobile visitors get a 3-column calendar");
 assert.ok(styles.includes("body.visitor-calendar .calendar-grid{grid-template-columns:repeat(6"),"Desktop visitors get a 6-column calendar");
 const app=readFileSync("public/app.js","utf8");
+assert.ok(app.includes('const previewOpened = new Set()'),"Demo opened doors remain session-only");
+assert.ok(app.includes('previewOpened.add(day)'),"Opening in demo marks the visual flap");
+assert.ok(app.includes('previewOpened.clear()'),"Exiting demo resets demo-only opened doors");
+assert.ok(app.includes('const opened = state.opened.includes(day) || (demo && previewOpened.has(day))'),"Demo uses same opened-door visual");
+assert.ok(app.includes('if (demo) {\n      // Visually open'),"Demo bypasses official progression persistence");
+assert.ok(styles.includes(".door-open-panel"),"Hinged-open door style available");
+
 assert.ok(app.includes('document.body.classList.toggle("visitor-calendar",!demo)'),"Visitor-only calendar mode toggles on");
 assert.ok(app.includes('new URLSearchParams(window.location.search).has("admin")'),"Owner can reveal demo mode via separate entry");
 assert.ok(admin.includes('id="admin-import-menu"'),"Calendar import menu shortcut");
