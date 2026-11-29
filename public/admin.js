@@ -5,7 +5,7 @@ const t=(fr,en)=>window.C4C_I18N?.lang==="en"?en:fr;
 const lang=()=>window.C4C_I18N?.lang||"fr";
 const loc=(value)=>value?.[lang()]||value?.fr||value?.en||"";
 let manifest=null, selectedDay=1, loading=false, dirty=false, busy=false;
-let activeMediaId=null, explorerItems=[];
+let activeMediaId=null, explorerItems=[], savedManifest=null;
 const control={
  titleFr:$("admin-title-fr"),titleEn:$("admin-title-en"),
  descFr:$("admin-desc-fr"),descEn:$("admin-desc-en"),
@@ -65,6 +65,7 @@ function setWords(){
    for(const [i,fr,en] of [[0,"Tous les médias","All media"],[1,"Photographies","Photos"],[2,"Vidéos","Videos"],[3,"Non affectés","Unassigned"]])opts[i].textContent=t(fr,en);
  }
  $("admin-translate").textContent=t("Traduire FR → EN","Translate FR → EN");
+ $("admin-auto-translate-text").textContent=t("Traduction anglaise automatique à l’enregistrement","Auto-translate English when saving");
  $("admin-days-heading").textContent=t("Les 24 journées","All 24 days");
  $("admin-days-hint").textContent=t("Les cases peuvent rester vides pendant la préparation. Reset all conserve les fichiers R2.","Days may remain empty while editing. Reset all preserves R2 media.");
  $("admin-selected-heading").textContent=t("Photos de cette journée","Photos for this day");
@@ -250,6 +251,7 @@ async function resetAll(){
      method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({confirm:"RESET ALL 24"})
    });
    manifest=(await api("/api/admin/calendar")).manifest;
+   savedManifest=structuredClone(manifest);
    dirty=false;$("admin-save").classList.remove("has-changes");
    renderAll();renderExplorer();
    message(t("Les 24 journées sont vides ; "+result.mediaPreserved+" médias restent dans R2.",
@@ -356,20 +358,73 @@ async function load(){
    if(session.demo!==true){guard(true);return;}
    const result=await api("/api/admin/calendar");
    manifest=result.manifest;
+   savedManifest=structuredClone(manifest);
    guard(false);renderAll();
    message(t("Le calendrier est prêt à être personnalisé.","Calendar ready to edit."));
  }catch(error){guard(true);message(error.message,true)}
+}
+function translationCandidates(){
+ const candidates=[];
+ function pair(newText,oldText){
+   if(!newText||typeof newText.fr!=="string"||!newText.fr.trim())return;
+   const changed=!oldText||newText.fr!==oldText.fr||!newText.en?.trim();
+   const manuallyEdited=oldText&&newText.en!==oldText.en;
+   if(changed&&!manuallyEdited)candidates.push(newText);
+ }
+ for(const day of manifest.days){
+   const old=savedManifest?.days.find(x=>x.day===day.day);
+   pair(day.title,old?.title);pair(day.description,old?.description);
+   const b=day.bonus||{},o=old?.bonus||{};
+   if(b.type==="info"){pair(b.title,o.title);pair(b.body,o.body);}
+   if(b.type==="quiz"){
+     pair(b.question,o.question);pair(b.explanation,o.explanation);
+     for(let i=0;i<(b.options?.fr?.length||0);i++){
+       const fr=b.options.fr[i];const en=b.options.en[i]||"";
+       const origFr=o.options?.fr?.[i],origEn=o.options?.en?.[i];
+       if(fr&&(!origFr||fr!==origFr||!en)&&(!o.options||en===origEn))
+         candidates.push({fr,en,set:value=>{b.options.en[i]=value;}});
+     }
+   }
+ }
+ for(const media of manifest.mediaLibrary){
+   const old=savedManifest?.mediaLibrary.find(m=>m.id===media.id);
+   pair(media.caption,old?.caption);pair(media.alt,old?.alt);
+ }
+ return candidates;
+}
+async function translatePending(){
+ const candidates=translationCandidates();
+ if(!candidates.length)return;
+ const count=candidates.length;
+ for(let i=0;i<count;i+=20){
+   const chunk=candidates.slice(i,i+20);
+   message(t("Traduction anglaise automatique : ","Translating to English: ")+
+     (i+chunk.length)+"/"+count);
+   const out=await api("/api/admin/translate",{
+     method:"POST",headers:{"Content-Type":"application/json"},
+     body:JSON.stringify({texts:chunk.map(x=>x.fr)})
+   });
+   if(!Array.isArray(out.translations)||out.translations.length!==chunk.length)
+     throw Error(t("Réponse de traduction incomplète.","Incomplete translation result."));
+   chunk.forEach((p,j)=>{
+     if(typeof p.set==="function")p.set(out.translations[j]);
+     else p.en=out.translations[j];
+   });
+ }
 }
 async function save(){
  if(!manifest||busy)return;
  writeForm();
  busy=true;$("admin-save").disabled=true;
  try{
+   if($("admin-auto-translate").checked)await translatePending();
    const result=await api("/api/admin/calendar",{
      method:"PUT",headers:{"Content-Type":"application/json"},
      body:JSON.stringify(manifest)
    });
+   savedManifest=structuredClone(manifest);
    dirty=false;$("admin-save").classList.remove("has-changes");
+   renderAll();
    message(t("Les 24 journées ont été enregistrées sur Cloudflare R2.","All 24 days have been saved to Cloudflare R2."));
  }catch(error){message(error.message,true)}
  finally{busy=false;$("admin-save").disabled=false}
