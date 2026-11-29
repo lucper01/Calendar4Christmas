@@ -157,22 +157,16 @@
     el.title=(window.C4C_I18N?.lang==="en"?"Day ":"Jour ")+day+" · "+labelState;
     const icon = opened ? (window.C4C_SECURE?.getDay(day)?.type==="album"?"📷":surprises[Number(state.picks[day])]?.emoji || "✦") : ICONS[(day * 7 + 3) % ICONS.length];
     const status=opened?t("discovered"):!unlocked?t("closed"):preview?t("preview"):t("open");
-    el.innerHTML = '<span class="door-number"></span><span class="door-date">DÉC.</span><span class="door-icon" aria-hidden="true"></span><span class="door-status"></span>' + (day === 24 ? '<span class="door-feature" aria-hidden="true">✦</span>' : "");
+    // The visible face is a single, physically hinged panel. The glow and
+    // inner emblem are fixed inside the calendar frame underneath the flap.
+    el.innerHTML = '<span class="door-recess" aria-hidden="true"><span class="door-recess-emblem">✦</span><span class="door-recess-light"></span></span>' +
+      '<span class="door-open-panel" aria-hidden="true"><span class="door-number"></span><span class="door-date">DÉC.</span><span class="door-icon"></span><span class="door-status"></span><span class="door-open-handle"></span></span>' +
+      (day === 24 ? '<span class="door-feature" aria-hidden="true">✦</span>' : "");
     el.querySelector(".door-number").textContent = String(day).padStart(2,"0");
     el.querySelector(".door-date").textContent=t("december");
     el.querySelector(".door-icon").textContent = icon;
     el.querySelector(".door-status").textContent = opened ? "" : status;
-    if(opened){
-      // The physical door remains visible as an open panel, rather than a label.
-      // Accessible name and tooltip still describe the completed state.
-      el.classList.add("has-open-door");
-      const hinge=document.createElement("span");
-      hinge.className="door-open-panel";
-      hinge.setAttribute("aria-hidden","true");
-      hinge.innerHTML='<span class="door-open-number"></span><span class="door-open-handle"></span>';
-      hinge.querySelector(".door-open-number").textContent=String(day).padStart(2,"0");
-      el.appendChild(hinge);
-    }
+    if(opened)el.classList.add("has-open-door");
     el.addEventListener("click", () => {
       if (!eligible(day)) {
         play("locked");
@@ -185,7 +179,7 @@
       el.classList.add("is-opening");
       el.disabled=true;
       play("open");
-      window.setTimeout(()=>openDoor(day),460);
+      window.setTimeout(()=>openDoor(day),680);
     });
     return el;
   }

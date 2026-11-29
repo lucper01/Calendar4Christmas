@@ -8,6 +8,7 @@ let manifest=null, selectedDay=1, loading=false, dirty=false, busy=false;
 let activeMediaId=null, explorerItems=[], savedManifest=null;
 let libraryFolder="all", explorerFolder="all";
 let pendingImportPlan=null, importPreviewUrls=[];
+let participantsCache=[];
 const control={
  titleFr:$("admin-title-fr"),titleEn:$("admin-title-en"),
  descFr:$("admin-desc-fr"),descEn:$("admin-desc-en"),
@@ -21,6 +22,97 @@ const control={
 const message=(text,error=false)=>{
  const el=$("admin-message");el.textContent=text;el.classList.toggle("is-error",error);
 };
+function participantWords(){
+ $("admin-participants-open").textContent=t("♟ Participants et scores","♟ Participants & scores");
+ $("admin-participants-title").textContent=t("Participants et résultats","Participants and results");
+ $("admin-participants-intro").textContent=t("Suivi des inscriptions, des bonnes réponses et des participations quotidiennes.",
+  "Track registrations, correct answers and daily participation.");
+ $("admin-participants-count-label").textContent=t("Inscrits","Registered");
+ $("admin-participants-active-label").textContent=t("Actifs","Active");
+ $("admin-participants-answers-label").textContent=t("Réponses enregistrées","Recorded answers");
+ $("admin-participants-search").placeholder=t("Rechercher un pseudonyme…","Search by nickname…");
+ $("admin-participants-refresh").textContent=t("Actualiser","Refresh");
+ $("admin-participants-export").textContent=t("Exporter CSV","Export CSV");
+ $("admin-pt-name").textContent=t("Participant","Participant");
+ $("admin-pt-score").textContent=t("Score","Score");
+ $("admin-pt-attempts").textContent=t("QCM","Quizzes");
+ $("admin-pt-registered").textContent=t("Inscription","Registered");
+ $("admin-pt-detail").textContent=t("Détail","Details");
+ $("admin-participants-close").setAttribute("aria-label",t("Fermer les participants","Close participants"));
+ renderParticipants();
+}
+function csvSafe(value){
+ const text=String(value??"");
+ const safe=/^[\s]*[=+@\-]/.test(text)?"'"+text:text;
+ return '"'+safe.replaceAll('"','""')+'"';
+}
+function exportParticipantCsv(){
+ const cols=["ID","Pseudo","Inscription","Dernière réponse","Score","QCM",
+   ...Array.from({length:24},(_,i)=>"Jour "+(i+1)+" (réponse/correct/horodatage)")];
+ const rows=participantsCache.map(p=>{
+   const answers=new Map(p.answers.map(a=>[a.day,a]));
+   return [p.id,p.nickname,p.registeredAt,p.lastAnswerAt,p.score,p.attempts,
+     ...Array.from({length:24},(_,i)=>{
+       const a=answers.get(i+1);return a?String.fromCharCode(65+a.choice)+"/"+(a.correct?"1":"0")+"/"+(a.answeredAt||""):"";
+     })];
+ });
+ const csv="\uFEFF"+[cols,...rows].map(row=>row.map(csvSafe).join(";")).join("\r\n");
+ const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
+ const link=document.createElement("a");link.href=url;link.download="CSGA_QCM_participants_2026.csv";
+ document.body.append(link);link.click();link.remove();URL.revokeObjectURL(url);
+}
+function renderParticipantDetail(p){
+ const node=$("admin-participants-detail");
+ node.hidden=false;node.replaceChildren();
+ const title=el("h3","",p.nickname);node.append(title);
+ const note=el("p","",t("Identifiant interne : ","Internal ID: ")+p.id);node.append(note);
+ const wrap=el("div","admin-answers-grid");
+ const byDay=new Map(p.answers.map(a=>[a.day,a]));
+ for(let d=1;d<=24;d++){
+   const a=byDay.get(d);
+   const cell=el("div","admin-answer-chip"+(a?(a.correct?" is-right":" is-wrong"):""));
+   cell.append(el("strong","",t("J","D")+d),el("span","",a?(String.fromCharCode(65+a.choice)+" · "+(a.correct?"✓":"✗")):"—"));
+   if(a?.answeredAt)cell.title=new Date(a.answeredAt).toLocaleString(lang()==="fr"?"fr-FR":"en-GB");
+   wrap.append(cell);
+ }
+ node.append(wrap);
+}
+function renderParticipants(){
+ const term=$("admin-participants-search")?.value.trim().toLocaleLowerCase()||"";
+ const list=participantsCache.filter(p=>p.nickname.toLocaleLowerCase().includes(term)||p.id.includes(term));
+ const body=$("admin-participants-rows");body.replaceChildren();
+ for(const p of list){
+   const row=document.createElement("tr");
+   for(const value of [p.nickname,p.score+" / 24",p.attempts,p.registeredAt?
+     new Date(p.registeredAt).toLocaleDateString(lang()==="fr"?"fr-FR":"en-GB"):"—"]){
+     row.append(el("td","",String(value)));
+   }
+   const action=document.createElement("td");
+   const button=el("button","admin-quiet-button",t("Consulter","View"));
+   button.type="button";button.onclick=()=>renderParticipantDetail(p);
+   action.append(button);row.append(action);body.append(row);
+ }
+ if(!list.length){
+   const row=document.createElement("tr"),cell=document.createElement("td");
+   cell.colSpan=5;cell.textContent=t("Aucun participant à afficher.","No participants to display.");
+   row.append(cell);body.append(row);
+ }
+}
+async function loadParticipants(){
+ $("admin-participants-feedback").textContent=t("Chargement des profils…","Loading profiles…");
+ try{
+   const result=await api("/api/admin/participants");
+   participantsCache=result.participants||[];
+   $("admin-participants-count").textContent=String(result.total);
+   $("admin-participants-active").textContent=String(result.active);
+   $("admin-participants-answers").textContent=String(result.answers);
+   $("admin-participants-feedback").textContent=t("Données actualisées.","Data updated.");
+   $("admin-participants-detail").hidden=true;
+   renderParticipants();
+ }catch(error){
+   $("admin-participants-feedback").textContent=error.message;
+ }
+}
 function current(){return manifest.days.find(d=>d.day===selectedDay);}
 const mediaById=id=>manifest.mediaLibrary.find(m=>m.id===id);
 function markDirty(){dirty=true;$("admin-save").classList.add("has-changes");}
@@ -45,6 +137,7 @@ function guard(demoMissing=true){
  if(demoMissing)message(t("Ouvrez le calendrier et activez la démo avec triche avant d'entrer dans l'administration.","Enable demo mode with triche in the calendar before opening administration."),true);
 }
 function setWords(){
+ participantWords();
  $("admin-back").textContent=t("← Calendrier","← Calendar");
  $("admin-heading-title").textContent=t("Un Noël au CSGA, à votre façon.","Your Christmas at CSGA, your way.");
  $("admin-description").textContent=t(
@@ -739,6 +832,15 @@ $("admin-explorer-search").addEventListener("input",renderExplorer);
 $("admin-explorer-filter").addEventListener("change",renderExplorer);
 $("admin-library-filter").addEventListener("change",renderLibrary);
 $("admin-save").onclick=save;
+$("admin-participants-open").onclick=()=>{
+ $("admin-participants-dialog").showModal();
+ void loadParticipants();
+};
+$("admin-participants-close").onclick=()=>$("admin-participants-dialog").close();
+$("admin-participants-refresh").onclick=()=>void loadParticipants();
+$("admin-participants-export").onclick=exportParticipantCsv;
+$("admin-participants-search").addEventListener("input",renderParticipants);
+
 $("admin-status").onclick=status;
 $("admin-library-search").addEventListener("input",()=>manifest&&renderLibrary());
 $("admin-upload-input").addEventListener("change",event=>upload([...event.target.files]));

@@ -1,4 +1,4 @@
-/* 24 handcrafted bilingual multiple-choice science quizzes, one for every day. */
+/* 24 curated bilingual scientific QCMs with experimental context and explanatory feedback. */
 window.C4C_DAILY_QUIZZES = [
   {
     "day": 1,
@@ -23,8 +23,12 @@ window.C4C_DAILY_QUIZZES = [
       ]
     },
     "explanation": {
-      "fr": "La lecture automatique du mot peut interférer avec la dénomination de la couleur de l’encre.",
-      "en": "Automatically reading the word can interfere with naming its ink colour."
+      "fr": "Dans la condition incongruente, lire le mot est difficile à ignorer et le temps nécessaire pour nommer l’encre augmente généralement. Cet effet est devenu un paradigme classique du contrôle attentionnel (Stroop, 1935).",
+      "en": "In incongruent trials, reading the word is hard to ignore and naming the ink colour usually takes longer. The Stroop task became a classic measure of attentional control (Stroop, 1935)."
+    },
+    "context": {
+      "fr": "En 1935, John Ridley Stroop a demandé à des participants de nommer des couleurs d’encre, parfois incompatibles avec les mots affichés.",
+      "en": "In 1935, John Ridley Stroop asked participants to name ink colours that sometimes conflicted with the printed words."
     }
   },
   {
@@ -50,8 +54,12 @@ window.C4C_DAILY_QUIZZES = [
       ]
     },
     "explanation": {
-      "fr": "La perception de la parole intègre des informations auditives et visuelles.",
-      "en": "Speech perception combines auditory and visual information."
+      "fr": "Certains participants ont entendu une syllabe différente de celle présentée dans le son. Cette illusion illustre l’intégration audiovisuelle dans la perception de la parole (McGurk & MacDonald, 1976).",
+      "en": "Some participants reported hearing a syllable that differed from the audio alone. This illusion illustrates audiovisual integration in speech perception (McGurk & MacDonald, 1976)."
+    },
+    "context": {
+      "fr": "En 1976, McGurk et MacDonald ont associé des sons de parole à des mouvements de lèvres qui ne correspondaient pas.",
+      "en": "In 1976, McGurk and MacDonald paired speech sounds with mismatched lip movements."
     }
   },
   {
@@ -77,8 +85,12 @@ window.C4C_DAILY_QUIZZES = [
       ]
     },
     "explanation": {
-      "fr": "La formulation de questions peut modifier certaines estimations et informations rappelées.",
-      "en": "The wording of a question can influence some estimates and reported memories."
+      "fr": "Le verbe utilisé pour décrire la collision a influencé les estimations de vitesse et, dans une expérience, certains souvenirs rapportés ultérieurement. Le rappel n’est donc pas une copie parfaite de l’événement (Loftus & Palmer, 1974).",
+      "en": "The verb describing the collision changed speed estimates and, in one experiment, some later memory reports. Remembering is not a perfect replay of an event (Loftus & Palmer, 1974)."
+    },
+    "context": {
+      "fr": "En 1974, Loftus et Palmer ont montré des séquences d’accidents de voiture avant de poser des questions formulées différemment.",
+      "en": "In 1974, Loftus and Palmer showed people footage of car accidents, then varied the wording of their questions."
     }
   },
   {
@@ -104,8 +116,12 @@ window.C4C_DAILY_QUIZZES = [
       ]
     },
     "explanation": {
-      "fr": "L’attention dirigée vers une tâche peut nous empêcher de remarquer un événement inattendu.",
-      "en": "An unexpected event can go unnoticed when attention is focused on another task."
+      "fr": "Bien que l’événement fût visible, une proportion importante des observateurs ne l’a pas remarqué. La détection dépend donc aussi des ressources attentionnelles engagées dans la tâche (Simons & Chabris, 1999).",
+      "en": "Although the event was visible, many observers failed to notice it. Detection depends partly on where attention is directed (Simons & Chabris, 1999)."
+    },
+    "context": {
+      "fr": "Dans une célèbre étude de 1999, Simons et Chabris ont demandé de compter des passes pendant qu’un événement inattendu traversait la scène.",
+      "en": "In a well-known 1999 study, Simons and Chabris asked viewers to count passes while an unexpected event crossed the scene."
     }
   },
   {
@@ -131,8 +147,12 @@ window.C4C_DAILY_QUIZZES = [
       ]
     },
     "explanation": {
-      "fr": "Shepard et Metzler ont observé une augmentation du temps de comparaison avec l’écart angulaire.",
-      "en": "Shepard and Metzler found that comparison times increased with angular differences."
+      "fr": "Plus les orientations différaient, plus les participants mettaient généralement de temps à juger si les formes étaient identiques. Ce résultat a contribué à l’étude des représentations mentales spatiales (Shepard & Metzler, 1971).",
+      "en": "The greater the difference in orientation, the longer participants generally took to decide whether the shapes matched. The result helped establish mental rotation research (Shepard & Metzler, 1971)."
+    },
+    "context": {
+      "fr": "Shepard et Metzler (1971) ont présenté des paires de formes en trois dimensions, vues sous différents angles.",
+      "en": "Shepard and Metzler (1971) showed pairs of three-dimensional shapes viewed from different angles."
     }
   },
   {
@@ -158,8 +178,12 @@ window.C4C_DAILY_QUIZZES = [
       ]
     },
     "explanation": {
-      "fr": "L’EEG enregistre des variations de potentiel électrique avec une précision temporelle de l’ordre de la milliseconde.",
-      "en": "EEG records changes in electrical potential with millisecond-level temporal precision."
+      "fr": "L’EEG suit rapidement les fluctuations de tension associées à l’activité collective de neurones. Sa résolution temporelle est excellente, mais identifier précisément les sources cérébrales est plus délicat.",
+      "en": "EEG tracks fast voltage fluctuations linked to the collective activity of neurons. Its temporal resolution is excellent, although pinpointing the underlying brain sources is more difficult."
+    },
+    "context": {
+      "fr": "Pendant un enregistrement EEG, des électrodes placées sur le cuir chevelu mesurent des différences de potentiel électrique.",
+      "en": "During EEG recording, electrodes on the scalp measure differences in electrical potential."
     }
   },
   {
@@ -185,8 +209,12 @@ window.C4C_DAILY_QUIZZES = [
       ]
     },
     "explanation": {
-      "fr": "La pratique de récupération peut renforcer la mémorisation, selon les conditions d’apprentissage.",
-      "en": "Retrieval practice can strengthen memory, depending on the learning conditions."
+      "fr": "Le fait de retrouver une information sans la relire peut renforcer sa récupération ultérieure. Roediger et Karpicke (2006) ont notamment montré l’intérêt de cette pratique pour la rétention différée.",
+      "en": "Retrieving information without rereading it can make later recall easier. Roediger and Karpicke (2006) demonstrated the value of retrieval practice for delayed retention."
+    },
+    "context": {
+      "fr": "Dans les recherches sur l’apprentissage, les chercheurs comparent notamment la relecture à des exercices de rappel actif.",
+      "en": "Learning researchers often compare rereading with tasks that require people to actively retrieve information."
     }
   },
   {
@@ -212,8 +240,12 @@ window.C4C_DAILY_QUIZZES = [
       ]
     },
     "explanation": {
-      "fr": "La valeur p est calculée sous l’hypothèse nulle et ne fournit pas la probabilité que celle-ci soit vraie.",
-      "en": "A p-value is calculated under the null hypothesis. It does not tell us how likely that hypothesis is to be true."
+      "fr": "Une valeur p évalue la compatibilité des données avec le modèle supposé, et non la probabilité que l’hypothèse nulle soit vraie. Elle doit être interprétée avec la taille d’effet et l’incertitude.",
+      "en": "A p-value assesses how compatible the observed data are with an assumed model; it is not the probability that the null hypothesis is true. Interpret it alongside effect size and uncertainty."
+    },
+    "context": {
+      "fr": "La valeur p intervient lorsque des résultats sont confrontés à un modèle statistique, notamment à une hypothèse nulle.",
+      "en": "Researchers use p-values when comparing observed results with a statistical model, often a null hypothesis."
     }
   },
   {
@@ -239,8 +271,12 @@ window.C4C_DAILY_QUIZZES = [
       ]
     },
     "explanation": {
-      "fr": "Des mesures peuvent être très proches les unes des autres tout en étant éloignées de la valeur de référence.",
-      "en": "Measurements can agree closely with one another while still being far from a reference value."
+      "fr": "Des mesures répétées peuvent être très cohérentes entre elles tout en étant biaisées. Vérifier un appareil suppose donc de distinguer fidélité des mesures et proximité avec une référence.",
+      "en": "Repeated measurements can agree closely while still being systematically biased. Instrument evaluation must distinguish consistency from closeness to a reference."
+    },
+    "context": {
+      "fr": "Imagine un capteur qui donne presque toujours la même mesure, mais avec un décalage systématique.",
+      "en": "Imagine a sensor that repeatedly produces nearly identical readings, all shifted away from the reference value."
     }
   },
   {
@@ -266,8 +302,12 @@ window.C4C_DAILY_QUIZZES = [
       ]
     },
     "explanation": {
-      "fr": "La respiration et le débit peuvent influencer le moment où un stimulus olfactif est perçu.",
-      "en": "Breathing patterns and airflow can affect when an olfactory stimulus is perceived."
+      "fr": "Le cycle inspiratoire, le débit d’air et le délai de transport peuvent modifier l’instant de stimulation réellement perçu. Ces paramètres sont importants pour étudier précisément le temps en olfaction.",
+      "en": "Breathing phase, airflow and delivery delay can change when an odour actually reaches the participant. These factors matter when studying the timing of olfactory perception."
+    },
+    "context": {
+      "fr": "Une odeur délivrée par un olfactomètre n’atteint pas nécessairement le nez au même instant que l’ordre informatique d’envoi.",
+      "en": "An odour released by an olfactometer does not necessarily reach the nose at exactly the moment the computer sends the command."
     }
   },
   {
@@ -293,8 +333,12 @@ window.C4C_DAILY_QUIZZES = [
       ]
     },
     "explanation": {
-      "fr": "Les mêmes participants sont observés dans plusieurs conditions, ce qui nécessite de considérer les effets d’ordre.",
-      "en": "The same participants complete several conditions, so researchers need to consider possible order effects."
+      "fr": "Comparer les mêmes personnes limite une partie de la variabilité interindividuelle. En revanche, l’entraînement, la fatigue ou les effets d’ordre doivent être pris en compte, par exemple par contrebalancement.",
+      "en": "Measuring the same people across conditions can reduce between-person variability. Practice, fatigue and order effects still need to be considered, for example through counterbalancing."
+    },
+    "context": {
+      "fr": "Dans certaines études, chaque volontaire participe à plusieurs conditions, par exemple avec et sans distracteur.",
+      "en": "In some studies, each volunteer completes several conditions, for example with and without a distractor."
     }
   },
   {
@@ -320,8 +364,12 @@ window.C4C_DAILY_QUIZZES = [
       ]
     },
     "explanation": {
-      "fr": "Une association peut résulter d’un facteur tiers ou d’une causalité inverse.",
-      "en": "An association may reflect a third variable or reverse causation."
+      "fr": "Une corrélation indique que deux variables sont associées, mais ne suffit pas à prouver un mécanisme causal. Des facteurs tiers ou un lien inverse peuvent expliquer cette association.",
+      "en": "Correlation indicates an association, not proof of a causal mechanism. A third variable or reverse causation may explain the relationship."
+    },
+    "context": {
+      "fr": "Une étude observationnelle constate parfois que deux mesures évoluent ensemble, sans manipuler directement l’une d’elles.",
+      "en": "An observational study may find that two measures change together without experimentally manipulating either of them."
     }
   },
   {
@@ -347,8 +395,12 @@ window.C4C_DAILY_QUIZZES = [
       ]
     },
     "explanation": {
-      "fr": "Une comparaison adaptée permet de mieux isoler l’effet de la manipulation étudiée.",
-      "en": "A suitable comparison helps isolate the effect of the manipulation being studied."
+      "fr": "Une condition contrôle aide à distinguer l’effet du facteur manipulé d’autres influences possibles. Sa pertinence dépend de la question expérimentale et de ce qui est maintenu constant.",
+      "en": "A control condition helps distinguish the manipulated factor's effect from other possible influences. A useful control depends on the experimental question and what is held constant."
+    },
+    "context": {
+      "fr": "Pour mesurer un effet, les expérimentateurs comparent souvent une situation manipulée à une situation témoin.",
+      "en": "To estimate an effect, researchers often compare an experimental condition with a suitable control condition."
     }
   },
   {
@@ -374,8 +426,12 @@ window.C4C_DAILY_QUIZZES = [
       ]
     },
     "explanation": {
-      "fr": "La réplication aide à apprécier la robustesse des résultats et leurs conditions de généralisation.",
-      "en": "Replication helps assess the robustness of findings and the conditions under which they generalise."
+      "fr": "Une réplication utilise de nouvelles données pour vérifier si un phénomène se retrouve dans des conditions définies. Une divergence invite à examiner les méthodes, les échantillons et la précision des estimations.",
+      "en": "A replication collects new data to examine whether a finding holds under specified conditions. Different outcomes call for examining methods, samples and the precision of estimates."
+    },
+    "context": {
+      "fr": "La crise de reproductibilité a conduit de nombreuses équipes à refaire des études avec de nouvelles données et des protocoles documentés.",
+      "en": "Debates about reproducibility have led researchers to repeat studies with new data and carefully documented procedures."
     }
   },
   {
@@ -401,8 +457,12 @@ window.C4C_DAILY_QUIZZES = [
       ]
     },
     "explanation": {
-      "fr": "L’activité cérébrale varie selon les tâches ; le chiffre de 10 % n’a pas de fondement scientifique.",
-      "en": "Brain activity varies across tasks. The claim that we use only 10% of our brain has no scientific basis."
+      "fr": "Les différentes régions cérébrales contribuent à des fonctions variées et leur activité change selon les tâches. Rien ne permet d’affirmer que 90 % du cerveau seraient durablement inutilisés.",
+      "en": "Different brain regions support different functions, and their activity changes across tasks. There is no evidence that 90% of the brain remains permanently unused."
+    },
+    "context": {
+      "fr": "Cette affirmation revient souvent dans la culture populaire, alors que l’activité cérébrale est répartie entre différents réseaux.",
+      "en": "This claim appears frequently in popular culture, even though brain activity involves many interacting networks."
     }
   },
   {
@@ -428,8 +488,12 @@ window.C4C_DAILY_QUIZZES = [
       ]
     },
     "explanation": {
-      "fr": "Un seuil statistique ne remplace pas l’analyse du plan d’étude, de l’effet et de son incertitude.",
-      "en": "A statistical threshold cannot replace careful evaluation of the study design, effect and uncertainty."
+      "fr": "Le seuil statistique ne démontre pas une hypothèse de manière définitive. La qualité du plan, les mesures, la taille d’effet et les intervalles d’incertitude restent indispensables.",
+      "en": "A statistical cutoff does not definitively prove a hypothesis. Study design, measurement quality, effect sizes and uncertainty intervals remain essential."
+    },
+    "context": {
+      "fr": "En psychologie, le seuil de 0,05 est courant, mais il ne résume pas à lui seul la valeur d’une étude.",
+      "en": "The 0.05 threshold is common in psychology, but it cannot summarise the quality of an entire study."
     }
   },
   {
@@ -455,8 +519,12 @@ window.C4C_DAILY_QUIZZES = [
       ]
     },
     "explanation": {
-      "fr": "La significativité et la taille d’effet répondent à des questions différentes.",
-      "en": "Statistical significance and effect size address different questions."
+      "fr": "Dans un échantillon très grand, un effet faible peut devenir statistiquement détectable. Sa pertinence pratique nécessite une analyse distincte de la significativité.",
+      "en": "A very large sample can make a small effect statistically detectable. Whether the effect matters in practice is a different question from statistical significance."
+    },
+    "context": {
+      "fr": "Une différence minuscule peut être détectée dans un grand échantillon, même si elle change peu les comportements réels.",
+      "en": "A tiny difference may be detectable in a large sample even when it matters little in everyday life."
     }
   },
   {
@@ -482,8 +550,12 @@ window.C4C_DAILY_QUIZZES = [
       ]
     },
     "explanation": {
-      "fr": "La randomisation réduit les biais d’attribution, mais n’assure pas un équilibre exact dans un échantillon fini.",
-      "en": "Random assignment reduces allocation bias but cannot guarantee exact balance in a finite sample."
+      "fr": "Le tirage aléatoire réduit le risque de biais systématique dans l’attribution des conditions. Il ne garantit pas un équilibre parfait pour chaque caractéristique d’un échantillon fini.",
+      "en": "Random allocation reduces the risk of systematic assignment bias. It does not guarantee perfect balance on every characteristic in a finite sample."
+    },
+    "context": {
+      "fr": "Dans un essai randomisé, l’assignation aux conditions repose sur le hasard plutôt que sur le choix de l’expérimentateur.",
+      "en": "In a randomised trial, participants are allocated to conditions by chance rather than the researcher's choice."
     }
   },
   {
@@ -509,8 +581,12 @@ window.C4C_DAILY_QUIZZES = [
       ]
     },
     "explanation": {
-      "fr": "La raison d’une donnée manquante peut avoir des conséquences sur l’analyse et ses conclusions.",
-      "en": "The reason data are missing can affect the analysis and its conclusions."
+      "fr": "Si l’absence de réponse dépend de la difficulté de la tâche, retirer ces essais peut fausser les estimations. Documenter l’origine des données manquantes aide à évaluer les biais.",
+      "en": "If missing responses are related to task difficulty, excluding those trials may distort the estimates. Documenting why data are missing helps assess potential bias."
+    },
+    "context": {
+      "fr": "Un essai sans réponse peut provenir d’un oubli, d’un capteur défaillant ou d’une condition difficile pour le participant.",
+      "en": "A missing trial response may result from an omission, sensor failure or a condition that participants find difficult."
     }
   },
   {
@@ -536,8 +612,12 @@ window.C4C_DAILY_QUIZZES = [
       ]
     },
     "explanation": {
-      "fr": "La puissance correspond à 1 − β pour une hypothèse alternative et un plan d’étude donnés.",
-      "en": "Statistical power equals 1 − β for a given alternative hypothesis and study design."
+      "fr": "La puissance statistique, notée 1 − β, dépend notamment de l’effet recherché, de la variabilité, du seuil de décision et de l’effectif. Une planification a priori aide à éviter des études sous-dimensionnées.",
+      "en": "Statistical power, written 1 − β, depends on the target effect, variability, decision threshold and sample size. Planning ahead can help avoid underpowered studies."
+    },
+    "context": {
+      "fr": "Avant une expérience, une analyse de puissance peut aider à déterminer combien de participants recruter.",
+      "en": "Before an experiment, a power analysis can help estimate the required sample size."
     }
   },
   {
@@ -563,8 +643,12 @@ window.C4C_DAILY_QUIZZES = [
       ]
     },
     "explanation": {
-      "fr": "Les souvenirs évoqués par les odeurs impliquent des interactions entre traitement olfactif, mémoire et émotion.",
-      "en": "Odour-evoked memories involve interactions between olfactory processing, memory and emotion."
+      "fr": "Les odeurs peuvent susciter des souvenirs autobiographiques riches en associations émotionnelles. L’intensité et la nature de ces souvenirs varient cependant beaucoup selon les personnes.",
+      "en": "Odours can evoke autobiographical memories with strong emotional associations. The vividness and content of these memories nevertheless vary greatly between people."
+    },
+    "context": {
+      "fr": "Les travaux sur les souvenirs autobiographiques suggèrent que certaines odeurs déclenchent des souvenirs très personnels.",
+      "en": "Research on autobiographical memory suggests that some odours can trigger deeply personal recollections."
     }
   },
   {
@@ -590,8 +674,12 @@ window.C4C_DAILY_QUIZZES = [
       ]
     },
     "explanation": {
-      "fr": "Une variable de confusion peut produire une association qui n’est pas due à la manipulation étudiée.",
-      "en": "A confound can produce an association that is not caused by the experimental manipulation."
+      "fr": "Un facteur de confusion covarie avec la condition étudiée et peut expliquer une partie du résultat. Contrôler ces influences est essentiel pour interpréter les différences entre groupes ou conditions.",
+      "en": "A confounding variable changes alongside the condition of interest and may account for part of the result. Controlling such influences is essential when interpreting differences between conditions."
+    },
+    "context": {
+      "fr": "Lorsqu’une variable varie avec la condition étudiée, il devient difficile d’attribuer l’effet observé à un seul facteur.",
+      "en": "When another variable changes along with the condition of interest, it becomes harder to identify what caused the result."
     }
   },
   {
@@ -617,8 +705,12 @@ window.C4C_DAILY_QUIZZES = [
       ]
     },
     "explanation": {
-      "fr": "Une hypothèse testable permet de formuler des prédictions susceptibles d’être mises à l’épreuve.",
-      "en": "A testable hypothesis generates predictions that can be evaluated using evidence."
+      "fr": "Une hypothèse utile produit des prédictions mesurables que les observations peuvent soutenir ou contredire. Elle doit donc être formulée avant de conclure à partir des données.",
+      "en": "A useful hypothesis produces measurable predictions that observations could support or challenge. It should be articulated before drawing conclusions from the data."
+    },
+    "context": {
+      "fr": "Une hypothèse est scientifique lorsqu’elle débouche sur des observations ou des mesures permettant de l’examiner.",
+      "en": "A scientific hypothesis leads to observations or measurements that can be used to evaluate it."
     }
   },
   {
@@ -644,8 +736,12 @@ window.C4C_DAILY_QUIZZES = [
       ]
     },
     "explanation": {
-      "fr": "Le classement repose sur les bonnes réponses à raison d’une seule tentative par journée.",
-      "en": "The leaderboard counts correct answers, with only one attempt per day."
+      "fr": "Le classement récompense le nombre de bonnes réponses enregistrées, à raison d’une tentative comptabilisée par journée. Les réponses de démonstration sont exclues, et les égalités de score sont possibles.",
+      "en": "The leaderboard is based on recorded correct answers, with one counted attempt per day. Preview answers do not count, and participants may finish with tied scores."
+    },
+    "context": {
+      "fr": "Depuis le 1er décembre, chaque case propose un QCM. Le podium final utilise les réponses enregistrées, pas la vitesse de lecture.",
+      "en": "Since 1 December, each door has offered a quiz. The final leaderboard uses recorded answers, not reading speed."
     }
   }
 ];

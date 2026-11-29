@@ -7,10 +7,10 @@
   <title>Noël au CSGA | Administration Calendar4Christmas</title>
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/styles.css?v=18">
-  <link rel="stylesheet" href="/admin.css?v=14">
+  <link rel="stylesheet" href="/admin.css?v=23">
   <script defer src="/i18n.js?v=14"></script>
   <script defer src="/import-folders.js?v=16"></script>
-  <script defer src="/admin.js?v=18"></script>
+  <script defer src="/admin.js?v=23"></script>
 </head>
 <body class="admin-body">
   <header class="admin-topbar">
@@ -31,6 +31,7 @@
       </div>
       <div class="admin-global-actions">
         <button id="admin-import-menu" class="main-button" type="button">▣ Importer le calendrier</button>
+        <button id="admin-participants-open" class="admin-quiet-button" type="button">♟ Participants et scores</button>
         <button id="admin-explore" class="admin-quiet-button" type="button">⛶ Galerie plein écran</button>
         <button id="admin-reset-all" class="admin-danger-button" type="button" title="Efface définitivement les 24 jours et les fichiers de la médiathèque R2">Reset all · galerie comprise</button>
         <button id="admin-status" class="admin-quiet-button" type="button">Vérifier les fichiers</button>
@@ -129,6 +130,37 @@
       </section>
     </div>
   </main>
+  <dialog id="admin-participants-dialog" class="admin-participants-dialog" aria-labelledby="admin-participants-title">
+    <div class="admin-participants-shell">
+      <header class="admin-participants-head">
+        <div><span class="admin-kicker" id="admin-participants-kicker">NOËL AU CSGA · QCM 2026</span>
+          <h2 id="admin-participants-title">Participants et résultats</h2>
+          <p id="admin-participants-intro">Suivi des inscriptions, des bonnes réponses et des participations quotidiennes.</p>
+        </div>
+        <button id="admin-participants-close" class="admin-modal-cross" type="button" aria-label="Fermer les participants">×</button>
+      </header>
+      <div class="admin-participants-body">
+        <div class="admin-participants-summary">
+          <div><strong id="admin-participants-count">0</strong><span id="admin-participants-count-label">Inscrits</span></div>
+          <div><strong id="admin-participants-active">0</strong><span id="admin-participants-active-label">Actifs</span></div>
+          <div><strong id="admin-participants-answers">0</strong><span id="admin-participants-answers-label">Réponses enregistrées</span></div>
+        </div>
+        <div class="admin-participants-tools">
+          <input id="admin-participants-search" type="search" placeholder="Rechercher un pseudonyme…" aria-label="Rechercher un participant">
+          <button id="admin-participants-refresh" class="admin-quiet-button" type="button">Actualiser</button>
+          <button id="admin-participants-export" class="admin-quiet-button" type="button">Exporter CSV</button>
+        </div>
+        <div id="admin-participants-feedback" role="status" aria-live="polite"></div>
+        <div class="admin-participants-table-scroll">
+          <table class="admin-participants-table">
+            <thead><tr><th id="admin-pt-name">Participant</th><th id="admin-pt-score">Score</th><th id="admin-pt-attempts">QCM</th><th id="admin-pt-registered">Inscription</th><th id="admin-pt-detail">Détail</th></tr></thead>
+            <tbody id="admin-participants-rows"></tbody>
+          </table>
+        </div>
+        <div id="admin-participants-detail" class="admin-participants-detail" hidden></div>
+      </div>
+    </div>
+  </dialog>
   <dialog id="admin-import-dialog" class="admin-import-dialog" aria-labelledby="admin-import-heading">
     <div class="admin-import-shell">
       <header class="admin-import-head">

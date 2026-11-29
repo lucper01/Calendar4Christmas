@@ -3,7 +3,7 @@
 const $=id=>document.getElementById(id);
 const t=(fr,en)=>window.C4C_I18N?.lang==="en"?en:fr;
 const PROFILE_KEY="c4c-quiz-profile-2026";
-const TUTORIAL_KEY="c4c-welcome-seen-2026";
+const TUTORIAL_KEY="c4c-hide-welcome-2026"; // Opt-out only; closing does not disable future tutorials
 let identity=null,scores={},registered=false,busy=false,shown=false;
 try{identity=JSON.parse(localStorage.getItem(PROFILE_KEY)||"null")}catch{}
 function store(){try{localStorage.setItem(PROFILE_KEY,JSON.stringify(identity))}catch{}}
@@ -22,8 +22,8 @@ async function refreshProfile(){
    const result=await call("/api/quiz/me",credentials());
    registered=true;scores=result.answers||{};
    $("welcome-nickname").value=result.nickname||identity.nickname||"";
-   showScore(result);
- }catch{registered=false;identity=null;scores={};store();}
+   showScore(result);renderText();
+ }catch{registered=false;identity=null;scores={};store();renderText();}
 }
 function showScore(result){
  const node=$("quiz-personal-score");
@@ -56,6 +56,8 @@ function renderText(){
  $("welcome-close").setAttribute("aria-label",t("Fermer le tutoriel","Close the introduction"));
  document.querySelector(".welcome-timeline")?.setAttribute("aria-label",t("Fonctionnement du calendrier","How the calendar works"));
  document.querySelector(".welcome-language")?.setAttribute("aria-label",t("Choisir la langue","Choose language"));
+ $("welcome-never-show-text").textContent=t("Ne plus afficher ce tutoriel automatiquement",
+   "Don't show this introduction automatically again");
  $("welcome-title").textContent=t("Bienvenue au Noël du CSGA !","Welcome to Christmas at CSGA!");
  $("welcome-intro").textContent=t("24 jours de souvenirs, de science et de surprises.","24 days of memories, science and surprises.");
  $("welcome-step-one").textContent=t("Une nouvelle case chaque jour à 9 h","A new door every day at 9 am");
@@ -66,7 +68,10 @@ function renderText(){
  $("welcome-step-three-body").textContent=t("Une seule réponse par jour compte. Le classement des trois meilleurs scores sera révélé le 25 décembre à 9 h.","Only your first answer each day counts. The top three scores will be revealed on 25 December at 9 am.");
  $("welcome-nickname-label").textContent=t("Ton pseudonyme pour participer au podium","Your nickname for the leaderboard");
  $("welcome-nickname").placeholder=t("Ex. RenneCurieux","e.g. CuriousReindeer");
- $("welcome-join").textContent=t("Participer et commencer","Join and start");
+ $("welcome-join").textContent=registered?
+   t("Continuer avec mon pseudonyme","Continue with my nickname"):
+   t("Participer et commencer","Join and start");
+ $("welcome-nickname").readOnly=registered;
  $("welcome-skip").textContent=t("Explorer sans participer","Browse without joining");
  $("welcome-open-link").setAttribute("aria-label",t("Revoir le tutoriel","View the tutorial"));
  $("podium-open-link").setAttribute("aria-label",t("Voir le podium des QCM","View the quiz podium"));
@@ -82,6 +87,9 @@ function renderText(){
 }
 async function register(){
  if(busy)return;
+ if(registered && identity){
+   markSeen();tutorial(false);return;
+ }
  const nickname=$("welcome-nickname").value.trim();
  if(nickname.length<2||nickname.length>24){
    $("welcome-error").textContent=t("Choisis un pseudonyme de 2 à 24 caractères.","Choose a nickname between 2 and 24 characters.");
@@ -92,13 +100,21 @@ async function register(){
    const result=await call("/api/quiz/register",{nickname});
    identity={playerId:result.playerId,token:result.token,nickname:result.nickname};
    store();registered=true;scores={};
-   markSeen();showScore();
+   markSeen();showScore();renderText();
    $("welcome-error").textContent="";
    tutorial(false);
  }catch(e){$("welcome-error").textContent=e.message}
  finally{busy=false;$("welcome-join").disabled=false;}
 }
-function markSeen(){shown=true;try{localStorage.setItem(TUTORIAL_KEY,"yes")}catch{}}
+function markSeen(){
+ shown=true;
+ // Only an affirmative opt-out persists across visits. The old “seen”
+ // preference is intentionally ignored so users can make this choice.
+ try{
+   if($("welcome-never-show").checked)localStorage.setItem(TUTORIAL_KEY,"yes");
+   else localStorage.removeItem(TUTORIAL_KEY);
+ }catch{}
+}
 function saved(day){return scores[String(day)]||null}
 async function answer(day,choice){
  if(!registered||!identity){
@@ -141,11 +157,14 @@ function maybeWelcome(){
  if(shown||!document.body.classList.contains("access-granted"))return;
  shown=true;
  let seen=false;try{seen=localStorage.getItem(TUTORIAL_KEY)==="yes"}catch{}
+ $("welcome-never-show").checked=seen;
  if(!seen)tutorial(true);
 }
 $("welcome-open-link").addEventListener("click",()=>tutorial(true));
 $("welcome-close").addEventListener("click",()=>{markSeen();tutorial(false)});
 $("welcome-skip").addEventListener("click",()=>{markSeen();tutorial(false)});
+$("welcome-dialog").addEventListener("close",markSeen);
+$("welcome-dialog").addEventListener("cancel",()=>markSeen());
 $("welcome-join").addEventListener("click",register);
 $("welcome-nickname").addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();void register();}});
 $("podium-open-link").addEventListener("click",openPodium);
