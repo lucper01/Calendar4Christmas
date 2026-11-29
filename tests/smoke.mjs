@@ -24,7 +24,11 @@ const MEDIA={
    writeHttpMetadata:headers=>headers.set("Content-Type","image/jpeg")};},
  put:async(key,value)=>{entries.set(key,typeof value==="string"?JSON.parse(value):new Uint8Array(value));},
  head:async(key)=>entries.has(key)?{key}:null,
- delete:async(key)=>{entries.delete(key)}
+ delete:async(keys)=>{for(const key of Array.isArray(keys)?keys:[keys])entries.delete(key)},
+ list:async({prefix="",limit=500}={})=>({
+    objects:[...entries.keys()].filter(k=>k.startsWith(prefix)).slice(0,limit).map(key=>({key})),
+    truncated:[...entries.keys()].filter(k=>k.startsWith(prefix)).length>limit
+ })
 };
 const ASSETS={fetch:async()=>new Response("Calendar",{headers:{"Content-Type":"text/html"}})};
 async function call(path,options={}){
@@ -103,19 +107,27 @@ assert.equal(entries.has("media/"+up.media.id+".jpg"),false);
 const afterDelete=(await (await call("/api/admin/calendar",{headers:token})).json()).manifest;
 assert.ok(!afterDelete.mediaLibrary.some(m=>m.id===up.media.id));
 assert.ok(afterDelete.days.every(d=>!d.media.includes(up.media.id)));
-// Reset all days and bonuses, but never delete library entries or R2 media.
+// Reset all is intentionally destructive and must delete the full R2 gallery.
 assert.equal((await json("/api/admin/reset-all","POST",{confirm:"wrong"},token)).status,400);
+assert.equal((await json("/api/admin/reset-all","POST",{confirm:"RESET ALL 24"},token)).status,400);
 const mediaBeforeReset=afterDelete.mediaLibrary.length;
-const reset=await json("/api/admin/reset-all","POST",{confirm:"RESET ALL 24"},token);
+const reset=await json("/api/admin/reset-all","POST",{confirm:"SUPPRIMER TOUT",deleteMedia:true},token);
 assert.equal(reset.status,200);
 const resetBody=await reset.json();
+assert.equal(resetBody.ok,true);
 assert.equal(resetBody.daysReset,24);
-assert.equal(resetBody.mediaPreserved,mediaBeforeReset);
+assert.equal(resetBody.libraryReset,true);
+assert.equal(resetBody.deletedFromStorage,mediaBeforeReset);
 const emptied=(await (await call("/api/admin/calendar",{headers:token})).json()).manifest;
 assert.ok(emptied.days.every(day=>day.media.length===0&&day.bonus.type==="none"));
-assert.equal(emptied.mediaLibrary.length,mediaBeforeReset);
-// Empty days must remain editable and savable.
+assert.equal(emptied.mediaLibrary.length,0);
+assert.deepEqual([...entries.keys()],["calendar.json"]);
+assert.equal((await (await call("/api/admin/status",{headers:token})).json()).total,0);
+// Empty gallery/day state stays valid, and reset is idempotent.
 assert.equal((await json("/api/admin/calendar","PUT",emptied,token)).status,200);
+const again=await json("/api/admin/reset-all","POST",{confirm:"SUPPRIMER TOUT",deleteMedia:true},token);
+assert.equal(again.status,200);
+assert.equal((await again.json()).deletedFromStorage,0);
 const exit=await call("/api/demo",{method:"DELETE",headers:token});
 assert.equal(exit.status,200);
 assert.match(exit.headers.get("Set-Cookie"),/Max-Age=0/);
@@ -133,4 +145,4 @@ for(const path of ["public/app.js","public/admin.js","public/secure-client.js","
 }
 assert.ok(readFileSync("public/index.html","utf8").includes('id="admin-link"'));
 assert.ok(readFileSync("public/admin.html","utf8").includes('id="admin-days"'));
-console.log("PASS: fullscreen-ready calendar admin, media deletion, reset-all preserving R2, translations and demo access");
+console.log("PASS: fullscreen-ready calendar admin, media deletion, reset-all deleting R2 gallery, translations and demo access");
