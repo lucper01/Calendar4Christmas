@@ -81,3 +81,35 @@
 .admin-caption-fields label{font-size:10px!important}
 .admin-caption-fields input{min-height:34px!important;padding:6px 8px!important;font-size:11px!important}
 @media(max-width:460px){.admin-caption-fields{grid-template-columns:1fr}}
+
+/* Full-screen, searchable media browser and enlarged visual preview. */
+.admin-danger-button{background:#702c38;border:1px solid #bf6170;border-radius:12px;color:#fff4eb;padding:10px 15px;font:700 12px var(--body);min-height:44px;cursor:pointer}
+.admin-danger-button:hover{background:#963d4c}
+.admin-danger-button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.admin-auto-translate{display:inline-flex!important;flex-direction:row!important;align-items:center;gap:9px!important;padding:8px 4px;min-height:44px;font-size:12px!important;color:var(--cream)!important}
+.admin-auto-translate input{width:18px!important;height:18px!important;min-height:unset!important;accent-color:var(--gold)}
+.admin-library-toolbar{display:flex;justify-content:flex-end;gap:9px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+.admin-library-toolbar select{flex:1;max-width:150px}
+.admin-explorer,.admin-lightbox{width:min(98vw,1700px);height:min(96dvh,1200px);max-width:none;max-height:none;margin:auto;padding:0;border:1px solid rgba(248,208,145,.35);border-radius:18px;background:#0b2823;color:var(--cream);box-shadow:0 26px 100px rgba(0,0,0,.75)}
+.admin-explorer::backdrop,.admin-lightbox::backdrop{background:rgba(0,13,11,.89);backdrop-filter:blur(7px)}
+.admin-explorer-shell{height:100%;display:flex;flex-direction:column}
+.admin-explorer-header,.admin-lightbox-shell header{display:flex;justify-content:space-between;gap:18px;align-items:center;padding:clamp(14px,3vw,24px);border-bottom:1px solid var(--admin-line)}
+.admin-explorer-header h2,.admin-lightbox-shell h2{margin:5px 0;font:650 clamp(24px,3vw,34px)/1.2 var(--display)}
+.admin-explorer-header p,.admin-lightbox-shell p{font-size:12px;color:#c8d5ca}
+.admin-explorer-tools{display:flex;gap:12px;align-items:center;padding:14px 22px;border-bottom:1px solid var(--admin-line)}
+.admin-explorer-tools input{flex:1;min-width:0;background:#061c18;color:var(--cream);border:1px solid var(--admin-line);border-radius:10px;padding:12px;min-height:46px}
+.admin-explorer-tools select{min-height:46px;border-radius:10px;background:#123d32;border:1px solid var(--admin-line);color:var(--cream);padding:10px}
+.admin-explorer-grid{flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));align-content:start;gap:14px;padding:20px}
+.admin-explorer-card{display:flex;flex-direction:column;align-items:stretch;text-align:left;gap:7px;min-width:0;min-height:235px;padding:8px;border-radius:12px;background:#163e33;border:1px solid rgba(248,208,145,.23);color:var(--cream);cursor:pointer}
+.admin-explorer-card:hover{background:#235647;border-color:var(--gold)}
+.admin-explorer-card .admin-explorer-thumb{width:100%;height:180px;object-fit:cover;background:#091d19;border-radius:8px}
+.admin-explorer-card strong{font-size:12px;overflow-wrap:anywhere}
+.admin-explorer-card small{font-size:11px;color:#d2dacf}
+.admin-explorer-footer{padding:10px 20px;border-top:1px solid var(--admin-line)}
+.admin-explorer-footer p{font-size:12px;color:#ccdacd}
+.admin-lightbox-shell{height:100%;display:flex;flex-direction:column}
+.admin-lightbox-stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:auto;padding:12px;background:#061510}
+.admin-full-media{display:block;width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain;margin:auto}
+.admin-lightbox-controls{display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap;padding:14px;border-top:1px solid var(--admin-line)}
+.admin-explorer[hidden],.admin-lightbox[hidden]{display:none!important}
+@media(max-width:680px){.admin-explorer,.admin-lightbox{width:100vw;height:100dvh;border-radius:0}.admin-explorer-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:9px}.admin-explorer-card .admin-explorer-thumb{height:135px}.admin-explorer-tools{padding:10px}.admin-lightbox-controls{gap:8px}.admin-lightbox-controls button{flex:1;min-width:125px}.admin-global-actions{align-items:center}}

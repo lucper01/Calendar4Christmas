@@ -184,12 +184,12 @@ function validateManifest(data){
     if(!Number.isInteger(d.day)||d.day<1||d.day>24||days.has(d.day) ||
        d.type!=="album"||!validLocale(d.title,180,true)||
        !validLocale(d.description,3000)||!Array.isArray(d.media)||
-       d.media.length<1||d.media.length>50||
+       d.media.length>50||
        d.media.some(id=>!ids.has(id))||
-       (new Set(d.media)).size!==d.media.length)return "Il faut au moins une photo ou vidéo valide par jour.";
+       (new Set(d.media)).size!==d.media.length)return "Répartition ou contenu du jour invalide.";
     days.add(d.day);
     const b=d.bonus||{type:"surprise"};
-    if(!["surprise","quiz","info"].includes(b.type))return "Bonus inconnu.";
+    if(!["none","surprise","quiz","info"].includes(b.type))return "Bonus inconnu.";
     if(b.type==="info"&&(!validLocale(b.title,180,true)||!validLocale(b.body,3000,true)))return "Information quotidienne invalide.";
     if(b.type==="quiz" && (!validLocale(b.question,320,true) ||
        !b.options || !["fr","en"].every(lang=>Array.isArray(b.options[lang]) &&
@@ -206,6 +206,47 @@ async function adminApi(request,env,path,method,calendar){
   if(!env.MEDIA)return error(503,"Stockage R2 indisponible.");
   if(path==="/api/admin/calendar" && method==="GET")
     return calendar?send({ok:true,manifest:calendar}):error(404,"Manifeste absent.");
+  if(path==="/api/admin/translate" && method==="POST"){
+    if(!originOk(request))return error(403,"Origine non autorisée.");
+    if(!env.AI)return error(503,"Traduction indisponible : liaison Workers AI à configurer.");
+    const body=await readJson(request,24000);
+    if(!body||!Array.isArray(body.texts)||body.texts.length<1||body.texts.length>30||
+      body.texts.some(x=>typeof x!=="string"||x.length>3000))
+      return error(400,"Liste de textes invalide.");
+    const translations=[];
+    for(const input of body.texts){
+      if(!input.trim()){translations.push("");continue;}
+      try{
+        const result=await env.AI.run("@cf/meta/m2m100-1.2b",{
+          text:input,source_lang:"french",target_lang:"english"
+        });
+        const translated=result?.translated_text||result?.translation||result?.text;
+        if(typeof translated!=="string"||!translated.trim())throw Error("Réponse vide.");
+        translations.push(translated.trim());
+      }catch(err){
+        console.error("Calendar4Christmas translation failed",String(err?.message||err));
+        return error(502,"Traduction automatique momentanément indisponible.");
+      }
+    }
+    return send({ok:true,translations});
+  }
+  if(path==="/api/admin/reset-all" && method==="POST"){
+    if(!originOk(request))return error(403,"Origine non autorisée.");
+    if(!calendar)return error(404,"Manifeste introuvable.");
+    const body=await readJson(request,512);
+    if(body?.confirm!=="RESET ALL 24")return error(400,"Confirmation RESET ALL 24 requise.");
+    const reset={...calendar,days:calendar.days.map(d=>({
+      ...d,title:{fr:"Jour "+d.day,en:"Day "+d.day},
+      description:{fr:"",en:""},media:[],bonus:{type:"none"}
+    }))};
+    const invalid=validateManifest(reset);
+    if(invalid)return error(400,invalid);
+    await env.MEDIA.put(MANIFEST,JSON.stringify(reset),{
+      httpMetadata:{contentType:"application/json"}
+    });
+    return send({ok:true,daysReset:24,mediaPreserved:reset.mediaLibrary.length,
+      message:"Les 24 journées ont été vidées. Les médias R2 sont conservés."});
+  }
   if(path==="/api/admin/calendar" && method==="PUT"){
     if(!originOk(request))return error(403,"Origine non autorisée.");
     const body=await readJson(request);
@@ -258,6 +299,40 @@ async function adminApi(request,env,path,method,calendar){
       httpMetadata:{contentType:"application/json"}
     });
     return send({ok:true,media:item,count:updated.mediaLibrary.length});
+  }
+  const deleteMatch=/^\/api\/admin\/media\/(m\d{3})$/.exec(path);
+  if(deleteMatch && method==="DELETE"){
+    if(!originOk(request))return error(403,"Origine non autorisée.");
+    if(!calendar)return error(404,"Manifeste manquant.");
+    const id=deleteMatch[1];
+    const item=calendar.mediaLibrary.find(m=>m.id===id);
+    if(!item)return error(404,"Média absent de la médiathèque.");
+    const body=await readJson(request,512);
+    if(!body || body.confirm!==id)return error(400,"Confirmation explicite requise.");
+    const affected=calendar.days.filter(d=>d.media.includes(id)).map(d=>d.day);
+    const sole=[]; // Deleting the last assigned photo now leaves the day empty.
+    if(sole.length)return send({ok:false,error:"Cette photo est la seule du jour : remplace-la avant de la supprimer.",days:sole},409);
+    const revised={
+      ...calendar,
+      mediaLibrary:calendar.mediaLibrary.filter(m=>m.id!==id),
+      days:calendar.days.map(d=>({...d,media:d.media.filter(x=>x!==id)}))
+    };
+    const invalid=validateManifest(revised);
+    if(invalid)return error(409,invalid);
+    // Remove the reference first. If physical deletion fails, the R2 object is
+    // orphaned but no user-facing calendar points at a broken file.
+    await env.MEDIA.put(MANIFEST,JSON.stringify(revised),{
+      httpMetadata:{contentType:"application/json"}
+    });
+    const extension=item.filename.slice(item.filename.lastIndexOf(".")).toLowerCase();
+    try{
+      await env.MEDIA.delete(MEDIA_PREFIX+id+extension);
+    }catch(err){
+      console.error("Calendar4Christmas: orphaned R2 object after manifest deletion",id,String(err));
+      return send({ok:true,id,affected,deletedFromCalendar:true,
+        deletedFromStorage:false,warning:"Fichier retiré du calendrier, mais suppression physique R2 à vérifier."});
+    }
+    return send({ok:true,id,affected,deletedFromCalendar:true,deletedFromStorage:true});
   }
   if(path==="/api/admin/status" && method==="GET"){
     if(!calendar)return error(404,"Manifeste manquant.");

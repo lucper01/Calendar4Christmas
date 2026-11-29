@@ -23,12 +23,13 @@ const MEDIA={
   return {body:new Blob([content]).stream(),size:content.byteLength,httpEtag:'"test"',
    writeHttpMetadata:headers=>headers.set("Content-Type","image/jpeg")};},
  put:async(key,value)=>{entries.set(key,typeof value==="string"?JSON.parse(value):new Uint8Array(value));},
- head:async(key)=>entries.has(key)?{key}:null
+ head:async(key)=>entries.has(key)?{key}:null,
+ delete:async(key)=>{entries.delete(key)}
 };
 const ASSETS={fetch:async()=>new Response("Calendar",{headers:{"Content-Type":"text/html"}})};
 async function call(path,options={}){
  const request=new Request(BASE+path,{...options,headers:{"Origin":BASE,...options.headers}});
- return worker.fetch(request,{MEDIA,ASSETS});
+ return worker.fetch(request,{MEDIA,ASSETS,AI:{run:async(model,args)=>({translated_text:"EN: "+args.text})}});
 }
 const json=async(path,method,body,headers={})=>call(path,{method,
  headers:{"Content-Type":"application/json",...headers},
@@ -89,6 +90,32 @@ assert.equal(state.manifest.mediaLibrary.length,updated.mediaLibrary.length+1);
 state.manifest.days[23].media.push(up.media.id);
 assert.equal((await json("/api/admin/calendar","PUT",state.manifest,token)).status,200);
 assert.equal((await call("/api/admin/status",{headers:token})).status,200);
+// Cloudflare Workers AI translation must be available for FR/EN authoring.
+const translated=await json("/api/admin/translate","POST",{texts:["Bonjour à tous","La science du jour"]},token);
+assert.equal(translated.status,200);
+assert.deepEqual((await translated.json()).translations,["EN: Bonjour à tous","EN: La science du jour"]);
+// Refuse destructive deletion without explicit matching media-ID confirmation.
+assert.equal((await json("/api/admin/media/"+up.media.id,"DELETE",{confirm:"wrong"},token)).status,400);
+const deletion=await json("/api/admin/media/"+up.media.id,"DELETE",{confirm:up.media.id},token);
+assert.equal(deletion.status,200);
+assert.equal((await deletion.json()).deletedFromStorage,true);
+assert.equal(entries.has("media/"+up.media.id+".jpg"),false);
+const afterDelete=(await (await call("/api/admin/calendar",{headers:token})).json()).manifest;
+assert.ok(!afterDelete.mediaLibrary.some(m=>m.id===up.media.id));
+assert.ok(afterDelete.days.every(d=>!d.media.includes(up.media.id)));
+// Reset all days and bonuses, but never delete library entries or R2 media.
+assert.equal((await json("/api/admin/reset-all","POST",{confirm:"wrong"},token)).status,400);
+const mediaBeforeReset=afterDelete.mediaLibrary.length;
+const reset=await json("/api/admin/reset-all","POST",{confirm:"RESET ALL 24"},token);
+assert.equal(reset.status,200);
+const resetBody=await reset.json();
+assert.equal(resetBody.daysReset,24);
+assert.equal(resetBody.mediaPreserved,mediaBeforeReset);
+const emptied=(await (await call("/api/admin/calendar",{headers:token})).json()).manifest;
+assert.ok(emptied.days.every(day=>day.media.length===0&&day.bonus.type==="none"));
+assert.equal(emptied.mediaLibrary.length,mediaBeforeReset);
+// Empty days must remain editable and savable.
+assert.equal((await json("/api/admin/calendar","PUT",emptied,token)).status,200);
 const exit=await call("/api/demo",{method:"DELETE",headers:token});
 assert.equal(exit.status,200);
 assert.match(exit.headers.get("Set-Cookie"),/Max-Age=0/);
@@ -106,4 +133,4 @@ for(const path of ["public/app.js","public/admin.js","public/secure-client.js","
 }
 assert.ok(readFileSync("public/index.html","utf8").includes('id="admin-link"'));
 assert.ok(readFileSync("public/admin.html","utf8").includes('id="admin-days"'));
-console.log("PASS: 24 photos + daily science bonuses, admin editing and upload, demo session and translations");
+console.log("PASS: fullscreen-ready calendar admin, media deletion, reset-all preserving R2, translations and demo access");
