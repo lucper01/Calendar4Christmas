@@ -7,9 +7,9 @@
   <title>Calendar4Christmas | Administration</title>
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/styles.css?v=7">
-  <link rel="stylesheet" href="/admin.css?v=7">
+  <link rel="stylesheet" href="/admin.css?v=8">
   <script defer src="/i18n.js?v=7"></script>
-  <script defer src="/admin.js?v=7"></script>
+  <script defer src="/admin.js?v=8"></script>
 </head>
 <body class="admin-body">
   <header class="admin-topbar">
@@ -29,6 +29,8 @@
         <p id="admin-description">24 journées, leurs photographies et leurs surprises scientifiques. Sélectionnez une case, affectez les médias et enregistrez sur Cloudflare R2.</p>
       </div>
       <div class="admin-global-actions">
+        <button id="admin-explore" class="admin-quiet-button" type="button">⛶ Galerie plein écran</button>
+        <button id="admin-reset-all" class="admin-danger-button" type="button">Reset all</button>
         <button id="admin-status" class="admin-quiet-button" type="button">Vérifier les fichiers</button>
         <button id="admin-save" class="main-button" type="button">Enregistrer les changements</button>
       </div>
@@ -62,6 +64,7 @@
         <div class="admin-panel-heading admin-subheading"><h3 id="admin-bonus-heading">Surprise du jour</h3></div>
         <label class="admin-full-width"><span id="admin-bonus-kind-label">Type de surprise</span>
           <select id="admin-bonus-type">
+            <option value="none">Aucune surprise</option>
             <option value="surprise">Surprise scientifique automatique</option>
             <option value="info">Petite information personnalisée</option>
             <option value="quiz">Quiz personnalisé</option>
@@ -106,11 +109,58 @@
           <small id="admin-upload-hint">JPEG, PNG, WebP, MP4 · 24 Mio maximum par fichier</small>
           <input id="admin-upload-input" type="file" accept="image/jpeg,image/png,image/webp,video/mp4" multiple>
         </label>
+        <div class="admin-library-toolbar">
+          <button id="admin-explore-library" class="admin-quiet-button" type="button">⛶ Ouvrir en grand</button>
+          <select id="admin-library-filter" aria-label="Filtrer les médias">
+            <option value="all">Tous les médias</option>
+            <option value="image">Photographies</option>
+            <option value="video">Vidéos</option>
+            <option value="unassigned">Non affectés</option>
+          </select>
+        </div>
         <input id="admin-library-search" type="search" placeholder="Rechercher un média…" aria-label="Rechercher un média">
         <div class="admin-library-grid" id="admin-library-grid"></div>
       </section>
     </div>
   </main>
+  <dialog id="admin-explorer" class="admin-explorer" aria-labelledby="admin-explorer-title">
+    <div class="admin-explorer-shell">
+      <header class="admin-explorer-header">
+        <div><div class="admin-kicker">✦ CALENDAR4CHRISTMAS</div>
+          <h2 id="admin-explorer-title">Explorer la médiathèque</h2>
+          <p id="admin-explorer-counter">0 média</p>
+        </div>
+        <button id="admin-explorer-close" type="button" class="admin-quiet-button" aria-label="Fermer la galerie">✕</button>
+      </header>
+      <div class="admin-explorer-tools">
+        <input id="admin-explorer-search" type="search" placeholder="Rechercher une photo, un numéro, une légende…">
+        <select id="admin-explorer-filter" aria-label="Filtrer">
+          <option value="all">Tous</option>
+          <option value="image">Photos</option>
+          <option value="video">Vidéos</option>
+          <option value="unassigned">Non affectés</option>
+        </select>
+      </div>
+      <div id="admin-explorer-grid" class="admin-explorer-grid"></div>
+      <footer class="admin-explorer-footer">
+        <p id="admin-explorer-help">Sélectionnez un média pour l'agrandir, l'affecter à un jour ou le supprimer.</p>
+      </footer>
+    </div>
+  </dialog>
+  <dialog id="admin-lightbox" class="admin-lightbox" aria-labelledby="admin-lightbox-name">
+    <div class="admin-lightbox-shell">
+      <header><div><h2 id="admin-lightbox-name">Photo</h2><p id="admin-lightbox-usage"></p></div>
+        <button id="admin-lightbox-close" type="button" class="admin-quiet-button" aria-label="Fermer">✕</button>
+      </header>
+      <div id="admin-lightbox-stage" class="admin-lightbox-stage"></div>
+      <footer class="admin-lightbox-controls">
+        <button id="admin-lightbox-prev" type="button" class="admin-quiet-button">‹ Précédent</button>
+        <button id="admin-lightbox-add" type="button" class="main-button">+ Affecter au jour</button>
+        <button id="admin-lightbox-delete" type="button" class="admin-danger-button">Supprimer définitivement</button>
+        <button id="admin-lightbox-next" type="button" class="admin-quiet-button">Suivant ›</button>
+      </footer>
+    </div>
+  </dialog>
   <div id="admin-toast" class="admin-toast" role="alert" aria-live="assertive"></div>
 </body>
 </html>
