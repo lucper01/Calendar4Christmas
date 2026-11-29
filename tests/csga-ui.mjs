@@ -68,4 +68,23 @@ assert.ok(styles.includes('@keyframes c4c-door-gleam'),"Light animation for door
 assert.ok(app.includes('el.classList.add("is-opening")'),"Calendar triggers opening animation");
 assert.ok(i18n.includes('quiz_unavailable:"The science question could not be loaded.'),"Error message translated");
 
+
+const quizSource=readFileSync("public/daily-quizzes.js","utf8");
+assert.ok(html.includes('id="welcome-never-show"'),"Tutoriel has an explicit never-show checkbox");
+assert.ok(welcome.includes('c4c-hide-welcome-2026'),"Tutorial opt-out uses its own independent preference");
+assert.ok(welcome.includes('if($("welcome-never-show").checked)'),"Only explicit checkbox persists tutorial opt-out");
+assert.ok(welcome.includes('else localStorage.removeItem(TUTORIAL_KEY)'),"Unchecking restores tutorial next visit");
+assert.ok(secure.includes('make("p","daily-bonus-context",localized(quiz.context))'),"QCM experimental context displayed before options");
+assert.ok(quizSource.includes('"context": {'),"24 QCMs have a study-oriented introduction");
+assert.ok(html.includes('id="admin'),"Page keeps accessible menus");
+assert.ok(admin.includes('id="admin-participants-dialog"'),"Admin participant registry dialog exists");
+assert.ok(admin.includes('id="admin-participants-export"'),"Admin can export participant scores");
+assert.ok(adminJS.includes('function exportParticipantCsv()'),"Admin exports scores as CSV");
+assert.ok(adminJS.includes('function renderParticipantDetail(p)'),"Individual response drilldown");
+assert.ok(app.includes('door-recess-emblem'),"Opened doors reveal a designed illuminated recess");
+assert.ok(app.includes('door-open-panel'),"Hinged paper door panel persists on every door");
+assert.ok(styles.includes('@keyframes c4c-leaf-open'),"Door leaf actually swings open");
+assert.ok(styles.includes('@keyframes c4c-recess-glow'),"Light follows door opening");
+assert.ok(styles.includes('prefers-reduced-motion:reduce'),"Reduced motion mode preserved");
+
 console.log("PASS: premium responsive Noël au CSGA design, shared story and reviewed folder importer");
