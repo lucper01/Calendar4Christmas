@@ -69,7 +69,6 @@ async function parseFolderFiles(fileList){
        entry.title=info.title;
        entry.description=info.description;
        if(info.title!==null&&info.title.length>180)errors.push("Jour"+day+" : titre de plus de 180 caractères");
-       if(info.description!==null&&info.description.length>3000)errors.push("Jour"+day+" : description de plus de 3000 caractères");
      }catch{errors.push("Jour"+day+" : lecture de infos.txt impossible");}
      continue;
    }
