@@ -450,7 +450,7 @@ async function quizApi(request,env,path,method){
    const options={httpMetadata:{contentType:"application/json"}};
    if(object.etag)options.onlyIf={etagMatches:object.etag};
    const saved=await env.MEDIA.put(LEADERBOARD_PREFIX+player.id+".json",JSON.stringify(next),options);
-   if(!saved)return error(409,"Réponse déjà en cours d'enregistrement, recharge la page.");
+   if(object.etag && !saved)return error(409,"Réponse déjà en cours d’enregistrement, recharge la page.");
    return send({ok:true,alreadyAnswered:false,correct,choice,
      correctIndex:DAILY_ANSWERS[day-1],...publicPlayer(next)});
  }
