@@ -46,10 +46,10 @@ function guard(demoMissing=true){
 }
 function setWords(){
  $("admin-back").textContent=t("← Calendrier","← Calendar");
- $("admin-heading-title").textContent=t("Le calendrier, à votre façon.","Your calendar, your way.");
+ $("admin-heading-title").textContent=t("Un Noël au CSGA, à votre façon.","Your Christmas at CSGA, your way.");
  $("admin-description").textContent=t(
-   "24 journées, une photo ou galerie et une surprise scientifique chaque jour. Toutes les modifications sont enregistrées sur Cloudflare R2.",
-   "24 days, each with a photo gallery and a daily science surprise. All changes are saved to Cloudflare R2.");
+   "Un album et une surprise scientifique pour chaque jour de décembre. Organise tous les souvenirs du CSGA depuis cet espace.",
+   "One photo album and one science surprise for each day of December. Organize all CSGA memories here.");
  $("admin-save").textContent=t("Enregistrer les changements","Save changes");
  $("admin-status").textContent=t("Vérifier les fichiers","Check files");
  $("admin-explore").textContent=t("⛶ Galerie plein écran","⛶ Fullscreen gallery");
