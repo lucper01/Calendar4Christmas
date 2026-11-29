@@ -52,7 +52,7 @@ function setWords(){
  $("admin-status").textContent=t("Vérifier les fichiers","Check files");
  $("admin-explore").textContent=t("⛶ Galerie plein écran","⛶ Fullscreen gallery");
  $("admin-explore-library").textContent=t("⛶ Ouvrir en grand","⛶ Expand");
- $("admin-reset-all").textContent="Reset all";
+ $("admin-reset-all").textContent=t("Reset all · galerie comprise","Reset all · including gallery");
  $("admin-explorer-title").textContent=t("Explorer la médiathèque","Explore media library");
  $("admin-explorer-search").placeholder=t("Rechercher les photos, légendes, numéros…","Search photos, captions, IDs…");
  $("admin-explorer-help").textContent=t("Sélectionne un média pour l'agrandir, l'affecter ou le supprimer.","Select media to preview, assign, or delete.");
