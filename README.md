@@ -48,6 +48,48 @@ L'administration dispose de l'option **Traduction anglaise automatique à l'enre
 
 La traduction utilise **Cloudflare Workers AI** et le modèle `@cf/meta/m2m100-1.2b`, via la liaison `AI` dans `wrangler.jsonc`. Elle est susceptible de consommer le quota Workers AI du compte Cloudflare. Si cette ressource n'est pas activée ou que la traduction échoue, l'enregistrement automatique est interrompu afin d'éviter de publier involontairement des descriptions non traduites. Dans ce cas, désactiver la traduction automatique, renseigner la version anglaise manuellement, puis enregistrer.
 
+## Importer un dossier de photos déjà organisé par jour
+
+L'administration propose **Importer un dossier de 24 jours**. Après décompression du modèle fourni dans la conversation, sélectionner le **dossier parent** `Calendar4Christmas_Import` (et non un sous-dossier JourN). Sur Chrome ou Edge, la sélection des répertoires utilise le mécanisme standard `webkitdirectory`.
+
+Arborescence attendue :
+
+```text
+Calendar4Christmas_Import/
+  LISEZ_MOI.txt
+  Jour1/
+    infos.txt
+    photo_01.jpg
+    photo_02.jpg
+  Jour2/
+    infos.txt
+    groupe.webp
+  ...
+  Jour24/
+    infos.txt
+    video.mp4
+```
+
+Le contenu de chaque `infos.txt` est entièrement en **français** :
+
+```ini
+Titre_FR=Un Noël au laboratoire
+Description_FR=Un moment convivial au laboratoire.
+Cette description peut continuer sur plusieurs lignes.
+```
+
+Les champs `Titre_FR` et `Description_FR` sont lus automatiquement, et alimentent respectivement le titre et la description de la journée correspondante. Si la traduction automatique FR → EN est activée, les nouveaux textes seront traduits via Workers AI **lors de l'enregistrement**, puis publiés selon la langue sélectionnée par le visiteur.
+
+Le récapitulatif d'import permet de choisir :
+- **Remplacer les affectations** des jours importés, sans supprimer les anciens fichiers R2 (ils deviennent non affectés).
+- **Ajouter** les nouvelles photos aux journées existantes.
+
+Une journée présente uniquement dans le modèle, avec `infos.txt` vide et sans photo, **ne modifie pas les données du calendrier**. Une journée avec un titre ou une description rempli(e) peut être actualisée sans photo. En cas d'échec de transmission ou de traduction, le détail est indiqué et les médias déjà transférés restent disponibles dans la médiathèque.
+
+La **galerie est classée par dossiers** (Jour1 à Jour24 et « Non affectés »), avec recherche et aperçu grand format. Un même fichier peut apparaître dans plusieurs dossiers si tu l'as affecté à plusieurs jours.
+
+L'import par dossier nécessite un navigateur compatible (Chrome ou Edge recommandés). L'archive ZIP doit être **décompressée avant sélection**. Formats pris en charge : JPEG, PNG, WebP et MP4 (24 Mio par fichier, 50 médias au maximum par jour).
+
 ## Organisation Cloudflare
 
 - `src/worker.js` : API des 24 journées, des photos, des bonus et de l'administration ;
