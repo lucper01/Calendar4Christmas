@@ -39,6 +39,23 @@ function tutorial(open){
  else if(dialog.open)dialog.close();
 }
 function renderText(){
+ $("welcome-signature-text").textContent=t("NOËL AU CSGA","CHRISTMAS AT CSGA");
+ $("welcome-eyebrow").textContent=t("LE GUIDE DU CALENDRIER","YOUR ADVENT GUIDE");
+ $("welcome-art-caption").textContent=t("DÉCEMBRE","DECEMBER");
+ $("welcome-join-kicker").textContent=t("LE DÉFI DE NOËL","THE CHRISTMAS CHALLENGE");
+ $("welcome-join-title").textContent=t("Prêt à jouer ?","Ready to play?");
+ $("welcome-join-explainer").textContent=t(
+   "Choisis un pseudonyme pour enregistrer tes réponses aux QCM et tenter de rejoindre le podium.",
+   "Choose a nickname to save your quiz answers and compete for a place on the podium."
+ );
+ $("welcome-privacy").textContent=t(
+   "Un pseudonyme suffit. Une réponse comptabilisée par jour.",
+   "All you need is a nickname. Only one answer counts per day."
+ );
+ $("welcome-bottom-note").textContent=t("24 jours, 24 souvenirs, 24 questions.","24 days, 24 memories, 24 questions.");
+ $("welcome-close").setAttribute("aria-label",t("Fermer le tutoriel","Close the introduction"));
+ document.querySelector(".welcome-timeline")?.setAttribute("aria-label",t("Fonctionnement du calendrier","How the calendar works"));
+ document.querySelector(".welcome-language")?.setAttribute("aria-label",t("Choisir la langue","Choose language"));
  $("welcome-title").textContent=t("Bienvenue au Noël du CSGA !","Welcome to Christmas at CSGA!");
  $("welcome-intro").textContent=t("24 jours de souvenirs, de science et de surprises.","24 days of memories, science and surprises.");
  $("welcome-step-one").textContent=t("Une nouvelle case chaque jour à 9 h","A new door every day at 9 am");
@@ -54,6 +71,12 @@ function renderText(){
  $("welcome-open-link").setAttribute("aria-label",t("Revoir le tutoriel","View the tutorial"));
  $("podium-open-link").setAttribute("aria-label",t("Voir le podium des QCM","View the quiz podium"));
  $("podium-title").textContent=t("Le podium de Noël","The Christmas podium");
+ $("podium-overline").textContent=t("NOËL AU CSGA · 2026","CHRISTMAS AT CSGA · 2026");
+ $("podium-eyebrow").textContent=t("LE CLASSEMENT SCIENTIFIQUE","THE SCIENCE LEADERBOARD");
+ $("podium-subtitle").textContent=t("24 journées. 24 questions. Qui aura le plus de bonnes réponses ?",
+   "24 days. 24 questions. Who will score the most correct answers?");
+ $("podium-foot").textContent=t("Le podium sera dévoilé le 25 décembre à 9 h, heure de Paris.",
+   "The podium will be revealed on 25 December at 9 am Paris time.");
  $("podium-close").setAttribute("aria-label",t("Fermer le podium","Close leaderboard"));
  showScore();
 }
