@@ -7,10 +7,10 @@
   <title>Calendar4Christmas | Administration</title>
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/styles.css?v=7">
-  <link rel="stylesheet" href="/admin.css?v=11">
+  <link rel="stylesheet" href="/admin.css?v=12">
   <script defer src="/i18n.js?v=7"></script>
   <script defer src="/import-folders.js?v=11"></script>
-  <script defer src="/admin.js?v=11"></script>
+  <script defer src="/admin.js?v=12"></script>
 </head>
 <body class="admin-body">
   <header class="admin-topbar">
@@ -30,6 +30,7 @@
         <p id="admin-description">24 journées, leurs photographies et leurs surprises scientifiques. Sélectionnez une case, affectez les médias et enregistrez sur Cloudflare R2.</p>
       </div>
       <div class="admin-global-actions">
+        <button id="admin-import-menu" class="main-button" type="button">▣ Importer le calendrier</button>
         <button id="admin-explore" class="admin-quiet-button" type="button">⛶ Galerie plein écran</button>
         <button id="admin-reset-all" class="admin-danger-button" type="button" title="Efface définitivement les 24 jours et les fichiers de la médiathèque R2">Reset all · galerie comprise</button>
         <button id="admin-status" class="admin-quiet-button" type="button">Vérifier les fichiers</button>
@@ -108,24 +109,7 @@
         <div class="admin-panel-heading"><h2 id="admin-library-heading">Médiathèque</h2>
           <span id="admin-library-total">0 médias</span></div>
         <p class="admin-hint" id="admin-library-hint">Appuyez sur une photo pour l'ajouter à la journée sélectionnée. Les photos peuvent figurer dans plusieurs journées.</p>
-        <div class="admin-folder-import">
-          <label class="admin-upload admin-folder-drop" for="admin-folder-input">
-            <span class="admin-upload-icon">▣</span>
-            <strong id="admin-folder-import-title">Importer un dossier de 24 jours</strong>
-            <small id="admin-folder-import-hint">Sélectionner le dossier parent contenant Jour1 à Jour24 et leurs fichiers infos.txt</small>
-            <input id="admin-folder-input" type="file" webkitdirectory directory multiple>
-          </label>
-          <div class="admin-folder-options">
-            <label for="admin-folder-mode"><span id="admin-folder-mode-title">Importation des photos</span>
-              <select id="admin-folder-mode">
-                <option value="replace">Remplacer les affectations des jours importés</option>
-                <option value="append">Ajouter aux photos déjà affectées</option>
-              </select>
-            </label>
-          </div>
-          <div id="admin-folder-progress" role="status" aria-live="polite"></div>
-        </div>
-                <label class="admin-upload" for="admin-upload-input">
+        <label class="admin-upload" for="admin-upload-input">
           <span class="admin-upload-icon">＋</span>
           <strong id="admin-upload-label">Ajouter des photos ou vidéos</strong>
           <small id="admin-upload-hint">JPEG, PNG, WebP, MP4 · 24 Mio maximum par fichier</small>
@@ -146,6 +130,56 @@
       </section>
     </div>
   </main>
+  <dialog id="admin-import-dialog" class="admin-import-dialog" aria-labelledby="admin-import-heading">
+    <div class="admin-import-shell">
+      <header class="admin-import-head">
+        <div>
+          <p class="admin-kicker">✦ CALENDAR4CHRISTMAS · CSGA</p>
+          <h2 id="admin-import-heading">Importer le calendrier</h2>
+          <p id="admin-import-subtitle">Prépare tes 24 journées en déposant des photos et des textes dans les dossiers Jour1 à Jour24.</p>
+        </div>
+        <button id="admin-import-close" class="admin-quiet-button" type="button" aria-label="Fermer le menu d'importation">✕</button>
+      </header>
+      <div class="admin-import-content">
+        <div class="admin-import-step"><span>01</span><div>
+          <h3 id="admin-import-step1">Choisir les dossiers</h3>
+          <p id="admin-import-step1-help">Sélectionne le dossier parent décompressé. Les photos numérotées seront classées dans l'ordre.</p>
+        </div></div>
+        <div class="admin-folder-import">
+          <label class="admin-upload admin-folder-drop" for="admin-folder-input">
+            <span class="admin-upload-icon">▣</span>
+            <strong id="admin-folder-import-title">Importer un dossier de 24 jours</strong>
+            <small id="admin-folder-import-hint">Sélectionner le dossier parent contenant Jour1 à Jour24 et leurs fichiers infos.txt</small>
+            <input id="admin-folder-input" type="file" webkitdirectory directory multiple>
+          </label>
+          <div class="admin-folder-options">
+            <label for="admin-folder-mode"><span id="admin-folder-mode-title">Importation des photos</span>
+              <select id="admin-folder-mode">
+                <option value="replace">Remplacer les affectations des jours importés</option>
+                <option value="append">Ajouter aux photos déjà affectées</option>
+              </select>
+            </label>
+          </div>
+          <div id="admin-folder-progress" role="status" aria-live="polite"></div>
+        </div>
+        
+        <div class="admin-import-step"><span>02</span><div>
+          <h3 id="admin-import-step2">Vérifier les journées</h3>
+          <p id="admin-import-step2-help">Vérifie les photos, les titres et les descriptions détectés avant toute modification.</p>
+        </div></div>
+        <div class="admin-import-summary" id="admin-import-summary" aria-live="polite">Aucun dossier sélectionné.</div>
+        <div class="admin-import-preview" id="admin-import-preview"></div>
+        <div class="admin-import-step"><span>03</span><div>
+          <h3 id="admin-import-step3">Importer dans R2</h3>
+          <p id="admin-import-step3-help">Les photos sont enregistrées dans la médiathèque privée et affectées aux journées.</p>
+        </div></div>
+        <div class="admin-import-actions">
+          <button id="admin-import-cancel" type="button" class="admin-quiet-button">Annuler</button>
+          <button id="admin-import-start" type="button" class="main-button" disabled>Importer les journées</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
   <dialog id="admin-explorer" class="admin-explorer" aria-labelledby="admin-explorer-title">
     <div class="admin-explorer-shell">
       <header class="admin-explorer-header">
