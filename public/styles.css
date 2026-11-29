@@ -294,3 +294,18 @@ body.calendar-only-layout.visitor-calendar.admin-entry-enabled #preview-toggle{
  body.calendar-only-layout .section-heading>p{font-size:11px;line-height:1.5;margin-top:8px}
  body.calendar-only-layout .door{aspect-ratio:1/1.06}
 }
+
+/* Revisited date: visually open Advent flap instead of a written status. */
+.door.has-open-door{background:radial-gradient(ellipse at 62% 43%,#315b47 0%,#0c241f 70%);border-color:#eacb91;perspective:720px;transform-style:preserve-3d}
+.door.has-open-door::before{content:"✦";inset:10%;border:1px solid rgba(247,211,143,.22);display:grid;place-items:center;color:#f4db9a;font-size:clamp(22px,3.5vw,46px);z-index:0;opacity:1}
+.door.has-open-door::after{content:"";inset:0;bottom:auto;right:auto}
+.door.has-open-door>.door-number,.door.has-open-door>.door-date,.door.has-open-door>.door-icon,.door.has-open-door>.door-status,.door.has-open-door>.door-feature{display:none}
+.door-open-panel{position:absolute;inset:0;z-index:3;display:block;border:2px solid rgba(255,225,162,.82);border-radius:inherit;transform-origin:0 50%;transform:perspective(650px) rotateY(-63deg);backface-visibility:visible;background:linear-gradient(120deg,#b84b4a 0%,#8d2e3d 58%,#5a2435 100%);box-shadow:5px 3px 18px rgba(0,0,0,.45),inset -7px 0 9px rgba(33,6,11,.3);pointer-events:none;transition:transform .3s ease}
+.door.has-open-door:nth-child(4n+2) .door-open-panel{background:linear-gradient(110deg,#34846a,#18513e 70%,#0f392c)}
+.door.has-open-door:nth-child(4n+3) .door-open-panel{background:linear-gradient(110deg,#c18657,#8b5030 70%,#5e3524)}
+.door.has-open-door:nth-child(4n+4) .door-open-panel{background:linear-gradient(110deg,#ad4b68,#7c3153 70%,#4e253c)}
+.door.has-open-door:hover .door-open-panel{transform:perspective(650px) rotateY(-76deg)}
+.door-open-number{position:absolute;left:33%;top:27%;font:700 clamp(26px,3.8vw,58px)/1 var(--display);color:#fff1d4;text-shadow:0 2px 7px #2c131b44}
+.door-open-handle{position:absolute;right:11%;top:54%;height:8px;width:8px;border-radius:50%;background:#ffe7ac;box-shadow:0 0 0 2px #624631,0 2px 4px #0006}
+@media(max-width:540px){.door-open-number{font-size:clamp(23px,8vw,39px)}.door-open-handle{height:5px;width:5px}}
+@media(prefers-reduced-motion:reduce){.door-open-panel{transition:none}}
