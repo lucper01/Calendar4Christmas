@@ -167,6 +167,15 @@ assert.equal((await me.json()).score,0);
 const answer=await json("/api/quiz/answer","POST",{...creds,day:1,choice:0});
 assert.equal(answer.status,released?200:403);
 if(released)assert.equal((await (await json("/api/quiz/answer","POST",{...creds,day:1,choice:1})).json()).alreadyAnswered,true);
+const reg=await call("/api/admin/participants",{headers:token});
+assert.equal(reg.status,200,"Demo admin can inspect participants");
+const participants=await reg.json();
+assert.equal(participants.total,1);
+assert.equal(participants.participants[0].nickname,"Renne Test");
+assert.equal(participants.participants[0].attempts,released?1:0);
+assert.equal("tokenHash" in participants.participants[0],false,"Never expose authentication secrets");
+assert.equal((await call("/api/admin/participants",{headers:cleared})).status,403,
+ "Public visitors cannot view participant details");
 const podium=await (await call("/api/quiz/podium")).json();
 const podiumReleased=dateParts.year>2026||(dateParts.year===2026&&dateParts.month===12&&(dateParts.day>25||(dateParts.day===25&&parisHour>=9)));
 assert.equal(podium.revealed,podiumReleased);
@@ -177,6 +186,8 @@ assert.equal(scope.window.SURPRISES.length,47);
 assert.equal(scope.window.C4C_SURPRISES_EN.length,47);
 vm.runInNewContext(readFileSync("public/daily-quizzes.js","utf8"),scope);
 assert.equal(scope.window.C4C_DAILY_QUIZZES.length,24);
+assert.ok(scope.window.C4C_DAILY_QUIZZES.every(q=>q.context.fr.length>35&&q.context.en.length>35));
+assert.ok(scope.window.C4C_DAILY_QUIZZES.every(q=>q.explanation.fr.length>95&&q.explanation.en.length>95));
 assert.ok(scope.window.C4C_DAILY_QUIZZES.every(q=>q.options.fr.length===3 && q.options.en.length===3));
 for(const path of ["public/app.js","public/admin.js","public/secure-client.js","src/worker.js"]){
  assert.ok(readFileSync(path,"utf8").length>1000);
