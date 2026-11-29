@@ -71,6 +71,8 @@ function setWords(){
  $("admin-days-heading").textContent=t("Les 24 journées","All 24 days");
  $("admin-days-hint").textContent=t("Les cases peuvent rester vides pendant la préparation. Attention, Reset all efface aussi les fichiers R2.","Days may remain empty while editing. Warning: Reset all also deletes R2 files.");
  $("admin-selected-heading").textContent=t("Photos de cette journée","Photos for this day");
+ $("admin-desc-fr-label").textContent=t("Description commune aux photos · Français","One description for all photos · French");
+ $("admin-desc-en-label").textContent=t("Description commune aux photos · Anglais","One description for all photos · English");
  $("admin-media-help").textContent=t("Utilisez les flèches pour modifier l'ordre.","Use arrows to reorder photos.");
  $("admin-bonus-heading").textContent=t("Surprise du jour","Daily science bonus");
  $("admin-bonus-kind-label").textContent=t("Type de surprise","Bonus type");
@@ -164,19 +166,7 @@ function renderSelected(){
    remove.type="button";remove.title=t("Retirer de ce jour","Remove from day");
    remove.onclick=()=>{writeForm();day.media.splice(index,1);markDirty();renderAll()};
    controls.append(remove);card.append(controls);
-   const captions=el("div","admin-caption-fields");
-   const capFr=el("label","",t("Légende · FR","Caption · FR"));
-   const inputFr=el("input");inputFr.type="text";inputFr.maxLength=800;
-   inputFr.value=item.caption?.fr||"";
-   inputFr.addEventListener("input",()=>{item.caption.fr=inputFr.value;markDirty()});
-   capFr.append(inputFr);
-   const capEn=el("label","",t("Légende · EN","Caption · EN"));
-   const inputEn=el("input");inputEn.type="text";inputEn.maxLength=800;
-   inputEn.value=item.caption?.en||"";
-   inputEn.addEventListener("input",()=>{item.caption.en=inputEn.value;markDirty()});
-   capEn.append(inputEn);
-   captions.append(capFr,capEn);
-   card.append(captions);grid.append(card);
+   grid.append(card);
  });
 }
 function assignedDays(id){return manifest.days.filter(d=>d.media.includes(id)).map(d=>d.day);}
