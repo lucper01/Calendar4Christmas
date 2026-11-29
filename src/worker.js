@@ -211,9 +211,48 @@ function validateManifest(data){
   }
   return null;
 }
+async function listQuizParticipants(env){
+ const participants=[];
+ let cursor;
+ for(let page=0;page<100;page++){
+   const result=await env.MEDIA.list({
+     prefix:LEADERBOARD_PREFIX,limit:500,...(cursor?{cursor}:{})
+   });
+   for(const object of result.objects){
+     try{
+       const stored=await env.MEDIA.get(object.key);
+       if(!stored)continue;
+       const record=await stored.json();
+       if(!record||typeof record.nickname!=="string"||!record.answers)continue;
+       const answers=Object.entries(record.answers).map(([day,x])=>({
+         day:Number(day),choice:x.choice,correct:x.correct===true,
+         answeredAt:x.answeredAt||null
+       })).filter(a=>a.day>=1&&a.day<=24).sort((a,b)=>a.day-b.day);
+       participants.push({
+         id:record.id,nickname:record.nickname,registeredAt:record.createdAt||null,
+         lastAnswerAt:answers.length?answers.map(a=>a.answeredAt).filter(Boolean).sort().at(-1)||null:null,
+         score:answers.filter(a=>a.correct).length,attempts:answers.length,answers
+       });
+     }catch{ /* Ignore malformed or partially written participant objects. */ }
+   }
+   if(!result.truncated||!result.cursor)break;
+   cursor=result.cursor;
+ }
+ participants.sort((a,b)=>b.score-a.score||b.attempts-a.attempts||
+   a.nickname.localeCompare(b.nickname,"fr"));
+ return participants;
+}
 async function adminApi(request,env,path,method,calendar){
   if(!(await demoEnabled(request,env)))return error(403,"Active le mode démo avec le code requis.");
   if(!env.MEDIA)return error(503,"Stockage R2 indisponible.");
+  // Restricted to the demo/admin cookie, never exposed through public /api/quiz.
+  if(path==="/api/admin/participants" && method==="GET"){
+    const participants=await listQuizParticipants(env);
+    return send({ok:true,total:participants.length,
+      active:participants.filter(p=>p.attempts>0).length,
+      answers:participants.reduce((n,p)=>n+p.attempts,0),
+      participants});
+  }
   if(path==="/api/admin/calendar" && method==="GET")
     return calendar?send({ok:true,manifest:calendar}):error(404,"Manifeste absent.");
   if(path==="/api/admin/reset-all" && method==="POST"){
