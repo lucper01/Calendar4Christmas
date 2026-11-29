@@ -234,18 +234,48 @@ async function adminApi(request,env,path,method,calendar){
     if(!originOk(request))return error(403,"Origine non autorisée.");
     if(!calendar)return error(404,"Manifeste introuvable.");
     const body=await readJson(request,512);
-    if(body?.confirm!=="RESET ALL 24")return error(400,"Confirmation RESET ALL 24 requise.");
-    const reset={...calendar,days:calendar.days.map(d=>({
+    if(body?.confirm!=="SUPPRIMER TOUT" || body?.deleteMedia!==true)
+      return error(400,"Confirmation SUPPRIMER TOUT requise.");
+    const reset={...calendar,mediaLibrary:[],days:calendar.days.map(d=>({
       ...d,title:{fr:"Jour "+d.day,en:"Day "+d.day},
       description:{fr:"",en:""},media:[],bonus:{type:"none"}
     }))};
     const invalid=validateManifest(reset);
     if(invalid)return error(400,invalid);
+    // Remove gallery references first. In case of a storage deletion failure,
+    // an orphan is safer than a public broken link, and reset can be retried.
     await env.MEDIA.put(MANIFEST,JSON.stringify(reset),{
       httpMetadata:{contentType:"application/json"}
     });
-    return send({ok:true,daysReset:24,mediaPreserved:reset.mediaLibrary.length,
-      message:"Les 24 journées ont été vidées. Les médias R2 sont conservés."});
+    let deleted=0, remaining=null;
+    try{
+      // Remove all private gallery objects, including uploads orphaned by
+      // previous interrupted operations. Keep the root calendar.json object.
+      for(let page=0;page<1000;page++){
+        // Always list from the beginning after deletion, preventing skips
+        // when the underlying storage listing changes between pages.
+        const listed=await env.MEDIA.list({prefix:MEDIA_PREFIX,limit:500});
+        const keys=listed.objects.map(x=>x.key).filter(k=>k.startsWith(MEDIA_PREFIX));
+        if(!keys.length)break;
+        for(let start=0;start<keys.length;start+=100){
+          const batch=keys.slice(start,start+100);
+          await env.MEDIA.delete(batch);
+          deleted+=batch.length;
+        }
+      }
+      const check=await env.MEDIA.list({prefix:MEDIA_PREFIX,limit:1});
+      remaining=check.objects.length;
+    }catch(cause){
+      console.error("Reset all R2 media cleanup error",String(cause?.message||cause));
+      return send({ok:false,daysReset:24,libraryReset:true,deletedFromStorage:deleted,
+        cleanupIncomplete:true,error:"Journées et médiathèque réinitialisées, mais certains fichiers R2 n'ont pas pu être supprimés. Relance Reset all pour terminer."},207);
+    }
+    if(remaining!==0){
+      return send({ok:false,daysReset:24,libraryReset:true,deletedFromStorage:deleted,
+        cleanupIncomplete:true,error:"Médiathèque vidée, mais des fichiers R2 restent. Relance Reset all."},207);
+    }
+    return send({ok:true,daysReset:24,libraryReset:true,deletedFromStorage:deleted,
+      message:"Les 24 journées et tous les fichiers de la galerie R2 ont été supprimés."});
   }
   if(path==="/api/admin/calendar" && method==="PUT"){
     if(!originOk(request))return error(403,"Origine non autorisée.");
