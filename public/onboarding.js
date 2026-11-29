@@ -22,8 +22,8 @@ async function refreshProfile(){
    const result=await call("/api/quiz/me",credentials());
    registered=true;scores=result.answers||{};
    $("welcome-nickname").value=result.nickname||identity.nickname||"";
-   showScore(result);
- }catch{registered=false;identity=null;scores={};store();}
+   showScore(result);renderText();
+ }catch{registered=false;identity=null;scores={};store();renderText();}
 }
 function showScore(result){
  const node=$("quiz-personal-score");
@@ -68,7 +68,10 @@ function renderText(){
  $("welcome-step-three-body").textContent=t("Une seule réponse par jour compte. Le classement des trois meilleurs scores sera révélé le 25 décembre à 9 h.","Only your first answer each day counts. The top three scores will be revealed on 25 December at 9 am.");
  $("welcome-nickname-label").textContent=t("Ton pseudonyme pour participer au podium","Your nickname for the leaderboard");
  $("welcome-nickname").placeholder=t("Ex. RenneCurieux","e.g. CuriousReindeer");
- $("welcome-join").textContent=t("Participer et commencer","Join and start");
+ $("welcome-join").textContent=registered?
+   t("Continuer avec mon pseudonyme","Continue with my nickname"):
+   t("Participer et commencer","Join and start");
+ $("welcome-nickname").readOnly=registered;
  $("welcome-skip").textContent=t("Explorer sans participer","Browse without joining");
  $("welcome-open-link").setAttribute("aria-label",t("Revoir le tutoriel","View the tutorial"));
  $("podium-open-link").setAttribute("aria-label",t("Voir le podium des QCM","View the quiz podium"));
@@ -84,6 +87,9 @@ function renderText(){
 }
 async function register(){
  if(busy)return;
+ if(registered && identity){
+   markSeen();tutorial(false);return;
+ }
  const nickname=$("welcome-nickname").value.trim();
  if(nickname.length<2||nickname.length>24){
    $("welcome-error").textContent=t("Choisis un pseudonyme de 2 à 24 caractères.","Choose a nickname between 2 and 24 characters.");
@@ -94,7 +100,7 @@ async function register(){
    const result=await call("/api/quiz/register",{nickname});
    identity={playerId:result.playerId,token:result.token,nickname:result.nickname};
    store();registered=true;scores={};
-   markSeen();showScore();
+   markSeen();showScore();renderText();
    $("welcome-error").textContent="";
    tutorial(false);
  }catch(e){$("welcome-error").textContent=e.message}
