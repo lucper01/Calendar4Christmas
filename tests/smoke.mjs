@@ -89,6 +89,16 @@ assert.equal(changed.description.fr,longStory);
 assert.ok(changed.description.fr.includes("\n\n"));
 const first=await (await call("/api/admin/calendar",{headers:token})).json();
 assert.equal(first.manifest.days[1].bonus.type,"info");
+// An old day with "none" is upgraded to an automatic surprise on read,
+// without replacing explicitly authored quizzes or facts.
+const legacy=(await (await call("/api/admin/calendar",{headers:token})).json()).manifest;
+legacy.days[2].bonus={type:"none"};
+await MEDIA.put("calendar.json",JSON.stringify(legacy));
+const migrated=(await (await call("/api/admin/calendar",{headers:token})).json()).manifest;
+assert.equal(migrated.days[2].bonus.type,"surprise");
+assert.equal(migrated.days[0].bonus.type,"quiz");
+assert.equal(migrated.days[1].bonus.type,"info");
+
 const image=Uint8Array.from([255,216,255,217]);
 const uploaded=await call("/api/admin/media",{
  method:"POST",headers:{...token,"Content-Type":"image/jpeg","X-Filename":encodeURIComponent("cafetière.jpg")},
@@ -129,7 +139,7 @@ assert.equal(resetBody.daysReset,24);
 assert.equal(resetBody.libraryReset,true);
 assert.equal(resetBody.deletedFromStorage,mediaBeforeReset);
 const emptied=(await (await call("/api/admin/calendar",{headers:token})).json()).manifest;
-assert.ok(emptied.days.every(day=>day.media.length===0&&day.bonus.type==="none"));
+assert.ok(emptied.days.every(day=>day.media.length===0&&day.bonus.type==="surprise"));
 assert.equal(emptied.mediaLibrary.length,0);
 assert.deepEqual([...entries.keys()],["calendar.json"]);
 assert.equal((await (await call("/api/admin/status",{headers:token})).json()).total,0);

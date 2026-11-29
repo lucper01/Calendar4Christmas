@@ -76,10 +76,9 @@ function setWords(){
  $("admin-media-help").textContent=t("Utilisez les flèches pour modifier l'ordre.","Use arrows to reorder photos.");
  $("admin-bonus-heading").textContent=t("Surprise du jour","Daily science bonus");
  $("admin-bonus-kind-label").textContent=t("Type de surprise","Bonus type");
- $("admin-bonus-type").options[0].textContent=t("Aucune surprise","No bonus");
- $("admin-bonus-type").options[1].textContent=t("Surprise scientifique automatique","Automatic science surprise");
- $("admin-bonus-type").options[2].textContent=t("Petite information personnalisée","Custom science fact");
- $("admin-bonus-type").options[3].textContent=t("Quiz personnalisé","Custom quiz");
+ $("admin-bonus-type").options[0].textContent=t("Surprise scientifique automatique","Automatic science surprise");
+ $("admin-bonus-type").options[1].textContent=t("Petite information personnalisée","Custom science fact");
+ $("admin-bonus-type").options[2].textContent=t("Quiz personnalisé","Custom quiz");
  $("admin-library-heading").textContent=t("Médiathèque","Media library");
  $("admin-library-hint").textContent=t("Appuyez sur une photo pour l'affecter au jour sélectionné. Un média peut figurer dans plusieurs jours.","Tap a photo to assign it to the selected day. A media item may appear on multiple days.");
  $("admin-upload-label").textContent=t("Ajouter des photos ou vidéos","Add photos or videos");
@@ -392,7 +391,7 @@ function renderLibrary(){
  }
 }
 function renderForm(){
- const day=current(),bonus=day.bonus||{type:"surprise"};
+ const day=current(),bonus=day.bonus&&["quiz","info"].includes(day.bonus.type)?day.bonus:{type:"surprise"};
  control.titleFr.value=day.title.fr;control.titleEn.value=day.title.en;
  control.descFr.value=day.description.fr;control.descEn.value=day.description.en;
  control.bonus.value=bonus.type;
@@ -421,7 +420,7 @@ function writeForm(){
  day.title={fr:control.titleFr.value,en:control.titleEn.value};
  day.description={fr:control.descFr.value,en:control.descEn.value};
  const type=control.bonus.value;
- if(type==="surprise"||type==="none")day.bonus={type};
+ if(type==="surprise")day.bonus={type};
  if(type==="info")day.bonus={type,title:{fr:control.infoTitleFr.value,en:control.infoTitleEn.value},
     body:{fr:control.infoBodyFr.value,en:control.infoBodyEn.value}};
  if(type==="quiz")day.bonus={type,question:{fr:control.questionFr.value,en:control.questionEn.value},
