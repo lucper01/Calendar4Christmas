@@ -155,7 +155,18 @@
     el.querySelector(".door-number").textContent = String(day).padStart(2,"0");
     el.querySelector(".door-date").textContent=t("december");
     el.querySelector(".door-icon").textContent = icon;
-    el.querySelector(".door-status").textContent = status;
+    el.querySelector(".door-status").textContent = opened ? "" : status;
+    if(opened){
+      // The physical door remains visible as an open panel, rather than a label.
+      // Accessible name and tooltip still describe the completed state.
+      el.classList.add("has-open-door");
+      const hinge=document.createElement("span");
+      hinge.className="door-open-panel";
+      hinge.setAttribute("aria-hidden","true");
+      hinge.innerHTML='<span class="door-open-number"></span><span class="door-open-handle"></span>';
+      hinge.querySelector(".door-open-number").textContent=String(day).padStart(2,"0");
+      el.appendChild(hinge);
+    }
     el.addEventListener("click", () => {
       if (!eligible(day)) {
         play("locked");
