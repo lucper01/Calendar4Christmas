@@ -68,10 +68,14 @@ const originOk = request => {
 };
 function released(day) {
   const parts=new Intl.DateTimeFormat("en-GB",{
-    timeZone:"Europe/Paris",year:"numeric",month:"numeric",day:"numeric"
+    timeZone:"Europe/Paris",year:"numeric",month:"numeric",day:"numeric",hour:"2-digit",
+    hourCycle:"h23"
   }).formatToParts(new Date());
-  const values=Object.fromEntries(parts.filter(x=>["year","month","day"].includes(x.type)).map(x=>[x.type,Number(x.value)]));
-  return values.year>YEAR || (values.year===YEAR && values.month===12 && values.day>=day);
+  const values=Object.fromEntries(parts.filter(x=>["year","month","day","hour"].includes(x.type)).map(x=>[x.type,Number(x.value)]));
+  if(values.year>YEAR)return true;
+  if(values.year<YEAR)return false;
+  if(values.month!==12)return false;
+  return values.day>day || (values.day===day && values.hour>=9);
 }
 
 const MEDIA_PREFIX = "media/";
