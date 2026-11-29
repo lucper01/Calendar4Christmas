@@ -432,6 +432,49 @@ function exportTranslationTexts(){
  URL.revokeObjectURL(url);
  message(t("Textes exportés pour relecture et traduction manuelle.","Texts exported for editorial review."));
 }
+async function importReviewedTranslations(file){
+ if(!manifest||busy||!file)return;
+ if(dirty){message(t("Enregistre tes modifications avant d'importer des corrections.","Save your edits before importing corrections."),true);return;}
+ try{
+  if(file.size>4*1024*1024)throw Error(t("Fichier trop volumineux.","File is too large."));
+  const data=JSON.parse(await file.text());
+  if(data.year!==manifest.year||!Array.isArray(data.days)||data.days.length!==24)
+    throw Error(t("Le fichier doit contenir les 24 journées de 2026.","File must contain all 24 days of 2026."));
+  const byDay=new Map(data.days.map(x=>[x.day,x]));
+  if(byDay.size!==24)throw Error(t("Numéros de journées invalides.","Invalid day numbers."));
+  let changed=0;
+  const updates=[];
+  for(const day of manifest.days){
+   const reviewed=byDay.get(day.day);
+   if(!reviewed||!reviewed.title||!reviewed.description)throw Error("Jour "+day.day+" : texte manquant.");
+   for(const field of ["title","description"]){
+    for(const lang of ["fr","en"]){
+     const value=reviewed[field]?.[lang];
+     if(typeof value!=="string")throw Error("Jour "+day.day+" : "+field+"."+lang+" manquant");
+     if(value!==day[field]?.[lang])updates.push({day,field,lang,value});
+    }
+   }
+   if(reviewed.bonus?.type===day.bonus?.type && ["quiz","info"].includes(day.bonus?.type)){
+    const fields=day.bonus.type==="quiz"?["question","explanation"]:["title","body"];
+    for(const field of fields)for(const lang of ["fr","en"]){
+     const value=reviewed.bonus[field]?.[lang];
+     if(typeof value!=="string")continue;
+     if(value!==day.bonus[field]?.[lang])updates.push({day,bonus:true,field,lang,value});
+    }
+   }
+  }
+  if(!updates.length){message(t("Aucune différence détectée.","No changes detected."));return;}
+  if(!confirm(t("Appliquer ","Apply ")+updates.length+t(" corrections aux textes des 24 jours ? Les photos ne seront pas modifiées."," text corrections to the 24 days? Photos will not be changed.")))return;
+  for(const u of updates){
+   const target=u.bonus?u.day.bonus:u.day;
+   target[u.field][u.lang]=u.value;
+   changed++;
+  }
+  selectedDay=1;
+  markDirty();renderAll();
+  message(t("Corrections chargées : ","Corrections loaded: ")+changed+t(". Clique sur Enregistrer les changements pour les publier.",". Click Save changes to publish."));
+ }catch(e){message(t("Import impossible : ","Import failed: ")+e.message,true);}
+}
 async function save(){
  if(!manifest||busy)return;
  writeForm();
@@ -691,6 +734,7 @@ $("admin-lightbox-add").onclick=()=>{
 $("admin-lightbox-delete").onclick=()=>deleteMedia(activeMediaId);
 $("admin-reset-all").onclick=resetAll;
 $("admin-export-translations").onclick=exportTranslationTexts;
+$("admin-import-translations").addEventListener("change",event=>{const file=event.target.files[0];if(file)void importReviewedTranslations(file);event.target.value="";});
 $("admin-explorer-search").addEventListener("input",renderExplorer);
 $("admin-explorer-filter").addEventListener("change",renderExplorer);
 $("admin-library-filter").addEventListener("change",renderLibrary);
