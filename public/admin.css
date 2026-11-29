@@ -170,3 +170,73 @@
 .admin-import-thumbnails{display:flex;gap:5px;overflow:hidden;margin:9px 0}
 .admin-import-thumb{display:block;width:calc((100% - 15px)/4);height:54px;object-fit:cover;border-radius:6px;border:1px solid rgba(248,213,151,.5);background:#11231d}
 @media(max-width:540px){.admin-import-thumb{height:65px}}
+
+/* Participant registry · CSGA holiday administration */
+.admin-participants-dialog{
+ width:min(1020px,calc(100vw - 28px));max-width:none;max-height:min(94dvh,1050px);
+ padding:0;margin:auto;overflow:hidden;border:1px solid #d2b482;border-radius:20px;
+ background:#f4eddd;color:#193e33;box-shadow:0 30px 100px #000a
+}
+.admin-participants-dialog::backdrop{background:#071c17d9;backdrop-filter:blur(7px)}
+.admin-participants-shell{max-height:min(94dvh,1050px);display:flex;flex-direction:column}
+.admin-participants-head{
+ display:flex;align-items:flex-start;justify-content:space-between;gap:20px;
+ background:linear-gradient(115deg,#164636,#14382f);
+ color:#fff0d6;padding:27px clamp(18px,3.4vw,36px)
+}
+.admin-participants-head .admin-kicker{color:#e2c58f}
+.admin-participants-head h2{
+ color:#f8e5c1;font:600 clamp(26px,3.6vw,40px)/1.2 var(--display);margin:9px 0
+}
+.admin-participants-head p{font-size:13px;line-height:1.7;color:#d6e1d5;max-width:650px;margin:0}
+.admin-modal-cross{
+ flex:0 0 38px;width:38px;height:38px;border-radius:50%;
+ border:1px solid #d2b98e;background:#225542;color:#fff4dc;
+ font:400 24px/1 var(--body);display:grid;place-items:center;cursor:pointer
+}
+.admin-modal-cross:hover{background:#9e3944;transform:rotate(90deg)}
+.admin-participants-body{overflow:auto;min-height:0;padding:24px clamp(14px,3vw,34px) 35px}
+.admin-participants-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.admin-participants-summary>div{
+ display:flex;flex-direction:column;gap:8px;padding:18px;
+ border:1px solid #ded0b5;border-radius:14px;background:#fffaef
+}
+.admin-participants-summary strong{font:600 30px var(--display);color:#224f40}
+.admin-participants-summary span{font:600 11px var(--body);color:#6c7666}
+.admin-participants-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:22px 0 15px}
+.admin-participants-tools input{
+ flex:1;min-width:180px;border:1px solid #cfb991;background:#fffdf4;color:#1c4136;
+ border-radius:9px;min-height:42px;padding:8px 13px;font-size:13px
+}
+.admin-participants-tools button{min-height:42px;background:#1a4c3d;color:#fff2da;border-color:#315a48}
+#admin-participants-feedback{font-size:12px;color:#576f5b;margin:8px 0}
+.admin-participants-table-scroll{overflow-x:auto;border:1px solid #dfcdae;border-radius:13px;background:#fffbf2}
+.admin-participants-table{width:100%;border-collapse:collapse;font-size:12px;color:#244c3e}
+.admin-participants-table th{
+ text-align:left;background:#e9dec8;color:#355c48;font-size:11px;
+ padding:13px 11px;white-space:nowrap
+}
+.admin-participants-table td{border-top:1px solid #e5dac5;padding:12px 11px;white-space:nowrap}
+.admin-participants-table tbody tr:hover{background:#f2e9d5}
+.admin-participants-table .admin-quiet-button{
+ border-radius:8px;background:#1d523f;color:#fff0ce;padding:9px 12px
+}
+.admin-participants-detail{padding:21px;margin-top:18px;border:1px solid #e1c99e;background:#fff9e9;border-radius:14px}
+.admin-participants-detail[hidden]{display:none}
+.admin-participants-detail h3{color:#1f493b;font:600 24px var(--display);margin:0 0 10px}
+.admin-participants-detail>p{font-size:11px;color:#597464;overflow-wrap:anywhere}
+.admin-answers-grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:7px;margin-top:19px}
+.admin-answer-chip{padding:10px 3px;border:1px solid #e2d2b6;border-radius:9px;text-align:center;background:#f1e9d9;display:flex;flex-direction:column;gap:5px;font-size:11px}
+.admin-answer-chip.is-right{background:#d5e7d3;border-color:#97bc98}
+.admin-answer-chip.is-wrong{background:#f3d7d6;border-color:#d49a9a}
+@media(max-width:650px){
+ .admin-participants-dialog{width:100vw;height:100dvh;max-height:none;border:0;border-radius:0}
+ .admin-participants-shell{max-height:100dvh}
+ .admin-participants-head{padding:24px 18px}
+ .admin-participants-body{padding:16px 12px 30px}
+ .admin-participants-summary{gap:7px}
+ .admin-participants-summary>div{padding:12px}
+ .admin-participants-summary strong{font-size:24px}
+ .admin-participants-summary span{font-size:9px}
+ .admin-answers-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
