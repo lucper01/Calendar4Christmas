@@ -83,7 +83,12 @@ const localized = value => {
 function normalizeManifest(data) {
   if(!data || data.year!==YEAR || !Array.isArray(data.days)||data.days.length!==24)throw Error("Manifest invalid");
   if(data.schemaVersion===2 && Array.isArray(data.mediaLibrary)){
-    return data;
+    // Older resets left day bonuses set to "none". Every day now defaults to
+    // the automatic scientific surprise, preserving custom quizzes and facts.
+    return {...data,days:data.days.map(day=>({
+      ...day,bonus:day.bonus && ["quiz","info"].includes(day.bonus.type)
+        ? day.bonus : {type:"surprise"}
+    }))};
   }
   const library=[];
   const days=data.days.map((d,i)=>{
@@ -238,7 +243,7 @@ async function adminApi(request,env,path,method,calendar){
       return error(400,"Confirmation SUPPRIMER TOUT requise.");
     const reset={...calendar,mediaLibrary:[],days:calendar.days.map(d=>({
       ...d,title:{fr:"Jour "+d.day,en:"Day "+d.day},
-      description:{fr:"",en:""},media:[],bonus:{type:"none"}
+      description:{fr:"",en:""},media:[],bonus:{type:"surprise"}
     }))};
     const invalid=validateManifest(reset);
     if(invalid)return error(400,invalid);
