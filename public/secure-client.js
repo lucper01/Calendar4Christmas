@@ -48,6 +48,7 @@
     $("source-link").hidden=true;
     $("reroll-button").hidden=true;
     $("album-gallery").hidden=false;
+    displayDayQuiz(day);
   }
   function mediaNode(item) {
     const src="/api/media/"+encodeURIComponent(item.id);
@@ -68,7 +69,10 @@
     const area=make("section","daily-bonus");
     area.append(make("div","daily-bonus-eyebrow",t("daily_bonus")));
     const quiz=window.C4C_DAILY_QUIZZES?.[day-1];
-    if(!quiz)return area;
+    if(!quiz){
+      area.append(make("p","daily-bonus-error",t("quiz_unavailable")));
+      return area;
+    }
     area.append(make("h3","daily-bonus-heading",localized(quiz.question)));
     const options=quiz.options?.[window.C4C_I18N?.lang||"fr"]||quiz.options?.fr||[];
     const container=make("div","daily-bonus-options");
@@ -116,6 +120,12 @@
     }
     return area;
   }
+  function displayDayQuiz(day){
+    const panel=$("day-quiz-panel");
+    if(!panel)return;
+    panel.hidden=false;
+    panel.replaceChildren(renderBonus(Number(day)));
+  }
   function showSlide() {
     if(!currentAlbum)return;
     const gallery=$("album-gallery");
@@ -123,7 +133,6 @@
     const items=currentAlbum.media||[];
     if(!items.length) {
       gallery.append(make("p","album-empty",t("no_photos")));
-      gallery.append(renderBonus(currentAlbum.day));
       return;
     }
     currentSlide=Math.max(0,Math.min(currentSlide,items.length-1));
@@ -183,9 +192,7 @@
       gallery.append(thumbs);
     }
     gallery.append(make("p","album-media-type",item.type==="video"?t("video_label"):t("photo_label")));
-    // The album title and description are shared by the full day, not per photo.
-    // Render the scientific bonus only once, below this day's photo collection.
-    gallery.append(renderBonus(currentAlbum.day));
+    // The daily QCM is separate from the gallery so it stays visible on every slide.
   }
   function render() {
     if(!currentAlbum)return;
@@ -234,12 +241,18 @@
   // Calendar metadata contains no unreleased filenames or private media.
   void init();
   window.addEventListener("c4c:logout",reset);
-  window.addEventListener("c4c:language",()=>{if(currentAlbum)render();});
+  window.addEventListener("c4c:language",()=>{
+    if(currentAlbum)render();
+    const day=Number($("dialog-day").textContent.match(/\d+/)?.[0]||0);
+    if(day && $("surprise-dialog").open)displayDayQuiz(day);
+  });
   $("surprise-dialog").addEventListener("close",()=>{
     currentAlbum=null;
     $("album-gallery").replaceChildren();
     $("album-gallery").hidden=true;
+    $("day-quiz-panel").hidden=true;
+    $("day-quiz-panel").replaceChildren();
     $("reroll-button").hidden=false;
   });
-  window.C4C_SECURE={getDay,openAlbum,reset,activateDemo,deactivateDemo,get demo(){return demo;},get initialized(){return initialized;}};
+  window.C4C_SECURE={getDay,openAlbum,displayDayQuiz,reset,activateDemo,deactivateDemo,get demo(){return demo;},get initialized(){return initialized;}};
 })();
