@@ -23,8 +23,10 @@ function parseMetadata(text){
     if(!active || /^\s*#/.test(line))continue;
     data[active]+="\n"+line;
   }
+  // Keep internal paragraph breaks, blank lines and indentation as written.
+  // Only remove outer empty lines added by editing the TXT template.
   for(const key of ["title","description"]){
-    if(data[key]!=null)data[key]=data[key].trim();
+    if(data[key]!=null)data[key]=data[key].replace(/^\n+|\n+$/g,"").trimEnd();
   }
   return data;
 }
@@ -81,7 +83,13 @@ async function parseFolderFiles(fileList){
  }
  const grouped=[...days.values()].sort((a,b)=>a.day-b.day);
  // Preserve an intuitive gallery ordering (photo2 before photo10).
- for(const entry of grouped)entry.files.sort((a,b)=>a.name.localeCompare(b.name,"fr",{numeric:true,sensitivity:"base"}));
+ for(const entry of grouped)entry.files.sort((a,b)=>{
+   const aName=a.name.replace(/\.[^.]+$/,""),bName=b.name.replace(/\.[^.]+$/,"");
+   const an=/(?:^|\D)(\d+)(?!.*\d)/.exec(aName);
+   const bn=/(?:^|\D)(\d+)(?!.*\d)/.exec(bName);
+   if(an&&bn&&Number(an[1])!==Number(bn[1]))return Number(an[1])-Number(bn[1]);
+   return a.name.localeCompare(b.name,"fr",{numeric:true,sensitivity:"base"});
+ });
  if(!grouped.length)errors.push("Aucun dossier Jour1 à Jour24 trouvé. Sélectionner le dossier parent qui les contient.");
  for(const entry of grouped)if(entry.files.length>50)errors.push("Jour"+entry.day+" : plus de 50 médias (limite par journée).");
  if(files.length>1000)errors.push("Plus de 1 000 fichiers : importer en plusieurs fois.");

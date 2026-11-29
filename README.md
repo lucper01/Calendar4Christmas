@@ -48,6 +48,20 @@ L'administration dispose de l'option **Traduction anglaise automatique à l'enre
 
 La traduction utilise **Cloudflare Workers AI** et le modèle `@cf/meta/m2m100-1.2b`, via la liaison `AI` dans `wrangler.jsonc`. Elle est susceptible de consommer le quota Workers AI du compte Cloudflare. Si cette ressource n'est pas activée ou que la traduction échoue, l'enregistrement automatique est interrompu afin d'éviter de publier involontairement des descriptions non traduites. Dans ce cas, désactiver la traduction automatique, renseigner la version anglaise manuellement, puis enregistrer.
 
+## Édition « Noël au CSGA » : présentation et importation
+
+Le calendrier est présenté comme une collection de **24 souvenirs du CSGA**, chacun avec un **album de photographies et vidéos** et une **surprise scientifique**. La présentation comporte une mise en page éditoriale différente pour téléphone et ordinateur : visionneuse grand format sur ordinateur, fenêtre plein écran, navigation tactile et bande de miniatures sur smartphone. L'encart public incitant à utiliser le mode démo est retiré.
+
+**Une seule description existe par journée**, commune à toutes les photos de l'album. Elle est située au-dessus de la galerie, avec une mise en forme qui conserve les sauts de ligne et les paragraphes du fichier `infos.txt`. Les anciennes légendes individuelles ne sont plus présentées ni éditées dans l'interface publique.
+
+Dans l'administration, **Importer le calendrier** ouvre un menu dédié en trois étapes :
+
+1. Sélection du dossier parent `Calendar4Christmas_Import` contenant `Jour1` à `Jour24`.
+2. Aperçu des 24 journées : titres, descriptions avec paragraphes, fichiers triés numériquement et miniatures des photos, avertissements éventuels.
+3. Choix entre ajout et remplacement des affectations, puis confirmation avant l'envoi des fichiers dans R2.
+
+Dans chaque dossier, les fichiers `1.jpg`, `2.jpg`, `10.jpg` sont chargés **dans cet ordre**, indépendamment de l'ordre dans lequel le navigateur les transmet. Des fichiers comme `photo_1.jpg`, `photo_2.jpg`, `photo_10.jpg` suivent également un ordre numérique naturel. Le contenu `Titre_FR` et `Description_FR` de `infos.txt` s'applique à **l'album entier**. Les traductions anglaises conservent le même découpage en lignes et paragraphes.
+
 ## Importer un dossier de photos déjà organisé par jour
 
 L'administration propose **Importer un dossier de 24 jours**. Après décompression du modèle fourni dans la conversation, sélectionner le **dossier parent** `Calendar4Christmas_Import` (et non un sous-dossier JourN). Sur Chrome ou Edge, la sélection des répertoires utilise le mécanisme standard `webkitdirectory`.

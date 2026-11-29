@@ -104,3 +104,160 @@ body.access-locked .confetti-layer{display:none!important}
 .daily-bonus-choice.is-correct{background:#255c40;border-color:#a9e5b0}
 .daily-bonus-choice.is-wrong{background:#602b36}
 .daily-bonus-choice:disabled{cursor:default}
+
+/* Noël au CSGA · editorial design refinements */
+:root{--csga-glow:rgba(247,210,144,.24);--csga-ink:#f9f3e5}
+.site-shell{width:min(1280px,calc(100% - 72px))}
+.site-header{position:relative;padding-bottom:25px}
+.site-header::after{content:"";position:absolute;left:0;bottom:-1px;height:1px;width:100%;background:linear-gradient(90deg,transparent,var(--gold),transparent);opacity:.65}
+.brand-text small{letter-spacing:.24em}
+.hero{min-height:650px;padding:86px 0 65px;gap:42px}
+.hero-copy::before{content:"ÉDITION SPÉCIALE • 2026";font:800 9px/1 var(--body);letter-spacing:.24em;color:var(--gold);padding:9px 12px;border:1px solid rgba(248,219,167,.28);border-radius:20px;display:inline-block;margin-bottom:10px}
+.hero h1{font-size:clamp(55px,6vw,86px);line-height:1.09;text-wrap:balance}
+.hero h1 em{background:linear-gradient(120deg,#ffeaca,#e8b769);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero-copy>p{font-size:clamp(14px,1.3vw,17px);line-height:1.95;max-width:580px;color:#e0e5d9}
+.hero-art{filter:drop-shadow(0 30px 45px rgba(0,0,0,.2))}
+.calendar-frame{padding:clamp(17px,3vw,40px);border-radius:22px;box-shadow:inset 0 0 0 5px #12352e,inset 0 0 0 7px rgba(235,187,114,.4),0 28px 75px rgba(0,0,0,.33)}
+.calendar-grid{gap:clamp(9px,1.15vw,17px)}
+.door{border-radius:14px;box-shadow:inset 0 0 0 3px rgba(255,239,205,.09),0 6px 0 rgba(4,24,21,.42),0 17px 28px rgba(0,0,0,.23)}
+.door:focus-visible{outline:3px solid #ffe4ab;outline-offset:3px}
+.lower-section{display:block;margin:92px 0}
+.info-card-large{width:100%;max-width:none;grid-template-columns:84px 1fr;align-items:center;background:linear-gradient(110deg,#143a30,#16493b 54%,#472932);border-color:rgba(241,209,152,.32)}
+.info-card-large h3{font-size:clamp(28px,3.2vw,39px)}
+.info-card-large p{max-width:760px;font-size:14px}
+.site-footer{padding:38px 0 50px}
+/* Day-level story, shown once above the entire photo sequence */
+.surprise-dialog{width:min(1100px,calc(100% - 32px));max-width:none;max-height:min(95dvh,1120px);border-radius:24px;background:linear-gradient(160deg,#173d34,#0b2a25 74%);border:1px solid rgba(242,206,149,.7)}
+.dialog-card{padding:30px clamp(20px,4vw,56px) 38px}
+.dialog-card::before{border-radius:19px;inset:9px}
+.dialog-illustration{height:76px;width:76px;font-size:35px;margin:0 auto 10px;box-shadow:0 0 0 6px rgba(232,187,120,.11)}
+.dialog-card h2{font-size:clamp(29px,4.1vw,46px);max-width:860px;margin:17px auto}
+.day-story{margin:19px auto 24px;max-width:860px;text-align:left;background:rgba(255,247,219,.06);border:1px solid rgba(246,208,154,.2);border-left:3px solid var(--gold);padding:18px clamp(16px,3vw,28px);border-radius:12px}
+.day-story-label{display:block;color:#f4d59a;font:800 10px/1.5 var(--body);letter-spacing:.15em;margin-bottom:9px}
+.day-story #dialog-body{margin:0;color:#e6e9db;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.85;font-size:clamp(13px,1.3vw,16px);text-align:left}
+.album-gallery{width:100%;max-width:950px;margin:18px auto}
+.album-stage{min-height:260px;max-height:min(58vh,640px);border-radius:17px;border:1px solid rgba(245,211,149,.3);background:radial-gradient(ellipse at center,#173c32,#051611 75%);box-shadow:0 22px 54px rgba(0,0,0,.25)}
+.album-media{max-width:100%;max-height:min(58vh,640px);object-fit:contain}
+.album-nav{gap:26px;margin:18px auto 12px}
+.album-arrow{height:48px;width:48px;background:#245542;border-color:rgba(248,217,161,.65);font-size:30px}
+.album-count{font-size:13px;min-width:93px;text-align:center}
+.album-thumbnails{display:flex;justify-content:flex-start;gap:9px;overflow-x:auto;scrollbar-width:thin;scrollbar-color:var(--gold) #112e26;padding:9px 6px 16px;scroll-snap-type:x proximity}
+.album-thumb{flex:0 0 80px;height:66px;display:grid;place-items:center;padding:4px;background:#0b2923;border:2px solid rgba(247,212,158,.27);border-radius:9px;cursor:pointer;scroll-snap-align:center;overflow:hidden;opacity:.78}
+.album-thumb.is-active{border-color:#ffdd93;opacity:1;box-shadow:0 0 0 2px rgba(255,219,147,.15)}
+.album-thumb-image{width:100%;height:100%;object-fit:cover;border-radius:5px}
+.album-thumb-video{font-size:23px;color:#ffe3aa}
+.album-thumb:focus-visible{outline:3px solid #ffe4ab;outline-offset:3px}
+.album-media-type{display:none}
+.daily-bonus{margin:28px auto 0;max-width:950px;padding:26px 0 5px;border-top:1px solid rgba(240,205,151,.35)}
+.daily-bonus-heading{font-size:clamp(21px,2.8vw,30px)}
+.daily-bonus-options{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.daily-bonus-choice{font-size:14px;padding:14px;min-height:58px}
+@media(min-width:1250px){.album-thumb{flex-basis:90px;height:74px}}
+@media(max-width:800px){
+ .site-shell{width:calc(100% - 38px)}
+ .site-header{padding-top:56px;align-items:flex-start;gap:15px}
+ .header-actions{flex-wrap:wrap;justify-content:flex-end}
+ .hero{padding:61px 0 25px;min-height:0}
+ .hero-copy::before{margin-bottom:4px}
+ .hero h1{font-size:clamp(48px,8vw,67px)}
+ .hero-art{max-width:420px}
+ .calendar-frame{padding:17px}
+ .surprise-dialog{width:calc(100% - 16px);max-height:95dvh}
+ .dialog-card{padding:23px 22px 30px}
+ .album-stage{max-height:54vh;min-height:210px}
+ .album-media{max-height:54vh}
+ .daily-bonus-options{grid-template-columns:1fr}
+}
+@media(max-width:540px){
+ .site-shell{width:calc(100% - 28px)}
+ .site-header{padding-top:51px;gap:10px}
+ .brand{align-items:center}
+ .brand-text{font-size:clamp(12px,4vw,18px)}
+ .brand-text small{letter-spacing:.1em;font-size:8px}
+ .header-actions{gap:6px}
+ .hero{padding:49px 0 25px}
+ .hero h1{font-size:clamp(42px,11vw,59px);line-height:1.11;margin:18px 0}
+ .hero-copy>p{font-size:14px;line-height:1.75}
+ .hero-art{height:280px;transform:scale(.62);margin:-28px auto -27px}
+ .status-board{padding:21px 14px 30px;gap:13px}
+ .calendar-section{padding-top:55px}
+ .calendar-frame{padding:11px;border-width:1px;box-shadow:inset 0 0 0 3px #12352e,inset 0 0 0 5px rgba(235,187,114,.24),0 15px 40px #0005}
+ .calendar-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+ .door{border-radius:8px;aspect-ratio:1/1.16}
+ .door-number{font-size:clamp(32px,10vw,46px)}
+ .lower-section{margin:60px 0}
+ .info-card-large{grid-template-columns:1fr;padding:26px}
+ .surprise-dialog{width:100vw;height:100dvh;max-height:none;margin:0;border:0;border-radius:0}
+ .dialog-card{min-height:100dvh;padding:52px 16px 30px}
+ .dialog-close{position:fixed;right:13px;top:12px;z-index:25;background:#143d33}
+ .dialog-illustration{height:64px;width:64px;font-size:31px}
+ .dialog-card h2{font-size:clamp(27px,8vw,36px);margin:12px auto}
+ .day-story{margin:12px auto 15px;padding:14px}
+ .day-story #dialog-body{font-size:14px;line-height:1.8}
+ .album-gallery{margin:13px auto}
+ .album-stage{min-height:180px;max-height:48dvh;border-radius:12px}
+ .album-media{max-height:48dvh}
+ .album-nav{margin:14px auto 7px}
+ .album-thumb{flex-basis:67px;height:58px}
+ .daily-bonus{padding-top:21px}
+ .dialog-actions button{min-height:48px}
+}
+@media(prefers-reduced-motion:reduce){.hero-art,.art-star,.ornament{animation:none}}
+
+/* Visitors see the Advent calendar immediately, without promotional or
+   informational sections. Works across phones, tablets and desktops. */
+body.visitor-calendar .hero,
+body.visitor-calendar .status-board,
+body.visitor-calendar .lower-section,
+body.visitor-calendar .site-footer{display:none!important}
+body.visitor-calendar .site-shell{width:min(1180px,calc(100% - 46px));min-height:100dvh}
+body.visitor-calendar .site-header{padding:42px 0 19px;gap:15px}
+body.visitor-calendar .preview-toggle{display:none!important}
+body.visitor-calendar.admin-entry-enabled .preview-toggle{display:inline-flex!important}
+body.visitor-calendar .edition,
+body.visitor-calendar .lock-button,
+body.visitor-calendar .icon-button{display:none!important}
+body.visitor-calendar .header-actions{gap:10px;flex-wrap:wrap;justify-content:flex-end}
+body.visitor-calendar .calendar-section{padding:32px 0 44px;scroll-margin-top:10px}
+body.visitor-calendar .section-heading{align-items:center;margin:0 0 21px;gap:16px}
+body.visitor-calendar .section-kicker{font-size:9px}
+body.visitor-calendar .section-heading h2{font-size:clamp(29px,4vw,45px);margin:9px 0 0}
+body.visitor-calendar .section-heading>p{max-width:245px;font-size:12px;line-height:1.65}
+body.visitor-calendar .calendar-frame{padding:clamp(13px,2vw,26px)}
+body.visitor-calendar .calendar-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(9px,1.3vw,15px)}
+body.visitor-calendar .door{aspect-ratio:1/1.04}
+body.visitor-calendar .calendar-legend{margin:18px 0}
+@media(max-width:850px){
+ body.visitor-calendar .site-shell{width:calc(100% - 34px)}
+ body.visitor-calendar .site-header{padding-top:42px}
+ body.visitor-calendar .calendar-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+ body.visitor-calendar .section-heading{align-items:start}
+ body.visitor-calendar .section-heading>p{font-size:11px}
+}
+@media(max-width:540px){
+ body.visitor-calendar .site-shell{width:calc(100% - 20px)}
+ body.visitor-calendar .site-header{padding:33px 4px 10px}
+ body.visitor-calendar .brand-mark{width:34px;height:34px;border-radius:10px}
+ body.visitor-calendar .brand-mark svg{width:25px}
+ body.visitor-calendar .brand-text{font-size:14px}
+ body.visitor-calendar .brand-text small{font-size:7px;margin-top:4px}
+ body.visitor-calendar .header-actions>.language-picker{margin:0}
+ body.visitor-calendar .calendar-section{padding:21px 0 33px}
+ body.visitor-calendar .section-heading{display:block;margin:0 5px 15px}
+ body.visitor-calendar .section-heading h2{font-size:clamp(27px,8.4vw,35px);line-height:1.15}
+ body.visitor-calendar .section-heading>p{margin:7px 0 0;max-width:unset;font-size:11px;line-height:1.5}
+ body.visitor-calendar .calendar-frame{padding:10px;border-radius:13px}
+ body.visitor-calendar .calendar-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+ body.visitor-calendar .door{aspect-ratio:1/1.06;min-height:0}
+ body.visitor-calendar .door-number{font-size:clamp(29px,10vw,47px)}
+ body.visitor-calendar .door-icon{font-size:clamp(22px,8vw,34px)}
+ body.visitor-calendar .door-date{font-size:7px;letter-spacing:.09em}
+ body.visitor-calendar .door-status{font-size:6px;letter-spacing:0}
+ body.visitor-calendar .calendar-legend{gap:10px;font-size:10px;padding:0 7px}
+}
+@media(max-width:350px){
+ body.visitor-calendar .calendar-grid{gap:5px}
+ body.visitor-calendar .calendar-frame{padding:8px}
+ body.visitor-calendar .door-number{font-size:29px}
+ body.visitor-calendar .brand-mark{display:none}
+}

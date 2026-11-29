@@ -5,22 +5,22 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#10342e">
   <meta name="description" content="24 jours, 24 surprises scientifiques : un calendrier de l'Avent interactif entre Noël, découvertes et curiosité.">
-  <meta property="og:title" content="Calendar4Christmas — Le calendrier de l'Avent des scientifiques">
-  <meta property="og:description" content="Un Noël très curieux : ouvre une case par jour et découvre la science autrement.">
+  <meta property="og:title" content="Noël au CSGA · Calendrier de l'Avent 2026">
+  <meta property="og:description" content="24 jours pour partager les souvenirs du CSGA, un album photo et une surprise scientifique chaque jour.">
   <meta property="og:type" content="website">
   <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Fraunces:opsz,wght,SOFT,WONK@9..144,500,0,1;9..144,600,0,1;9..144,700,0,1&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./styles.css?v=7">
-  <script defer src="./i18n.js?v=7"></script>
+  <link rel="stylesheet" href="./styles.css?v=14">
+  <script defer src="./i18n.js?v=14"></script>
   <script defer src="./access.js?v=7"></script>
   <script defer src="./surprises.js?v=7"></script>
   <script defer src="./surprises.en.js?v=7"></script>
-  <script defer src="./secure-client.js?v=7"></script>
-  <script defer src="./app.js?v=7"></script>
-  <title>Calendar4Christmas | Un Noël très curieux</title>
+  <script defer src="./secure-client.js?v=14"></script>
+  <script defer src="./app.js?v=14"></script>
+  <title>Noël au CSGA | Calendar4Christmas 2026</title>
 </head>
 <body class="access-locked">
   <div class="snowfall" aria-hidden="true"></div>
@@ -57,7 +57,7 @@
         <span class="brand-mark" aria-hidden="true">
           <svg viewBox="0 0 64 64" fill="none"><path d="M23 8h18M27 8v19L13 49c-3 5 0 8 6 8h26c6 0 9-3 6-8L37 27V8" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="m18 43 28 0 7 10-4 5H16l-4-5 6-10Z" fill="#e5b86d"/><path d="m30 17 4-7 4 7-4 1-4-1Z" fill="#f9e8ba"/><circle cx="26" cy="48" r="2" fill="#792a32"/><circle cx="39" cy="51" r="3" fill="#792a32"/></svg>
         </span>
-        <span class="brand-text">Calendar<span>4</span>Christmas <small data-i18n="brand_subtitle">LE LABO DE NOËL</small></span>
+        <span class="brand-text">Calendar<span>4</span>Christmas <small data-i18n="brand_subtitle">NOËL AU CSGA</small></span>
       </a>
       <nav class="header-actions" aria-label="Options du calendrier"><div class="language-picker" role="group" aria-label="Language / Langue"><button type="button" data-lang="fr" aria-pressed="true">FR</button><span aria-hidden="true">/</span><button type="button" data-lang="en" aria-pressed="false">EN</button></div>
         <span class="edition">2026</span>
@@ -73,9 +73,9 @@
     <main id="accueil">
       <section class="hero" aria-labelledby="hero-title">
         <div class="hero-copy">
-          <div class="eyebrow"><span class="eyebrow-star">✳</span> <span data-i18n="hero_kicker">DÉCEMBRE 2026</span> <span class="eyebrow-line"></span> <span data-i18n="hero_motto">UN NOËL TRÈS CURIEUX</span></div>
-          <h1 id="hero-title"><span data-i18n="hero_line1">Cette année,</span><br><span data-i18n="hero_line2">la science se met</span><br><em data-i18n="hero_line3">sur son 31.</em><span class="hero-spark" aria-hidden="true">✦</span></h1>
-          <p data-i18n="hero_intro">24 petites portes. Un concentré de découvertes, de quiz improbables et de défis de labo. Chaque jour, un peu de magie… et beaucoup de curiosité.</p>
+          <div class="eyebrow"><span class="eyebrow-star">✳</span> <span data-i18n="hero_kicker">DÉCEMBRE 2026</span> <span class="eyebrow-line"></span> <span data-i18n="hero_motto">24 INSTANTS À PARTAGER</span></div>
+          <h1 id="hero-title"><span data-i18n="hero_line1">La magie de Noël</span><br><span data-i18n="hero_line2">s’invite</span><br><em data-i18n="hero_line3">au CSGA.</em><span class="hero-spark" aria-hidden="true">✦</span></h1>
+          <p data-i18n="hero_intro">24 jours pour retrouver les visages, les moments et les petites histoires qui font la vie du CSGA. Chaque case ouvre un album photo et une surprise scientifique.</p>
           <div class="hero-cta">
             <a class="main-button" href="#calendrier"><span data-i18n="discover">Découvrir le calendrier</span> <span aria-hidden="true">↘</span></a>
             <span class="cta-caption" data-i18n="hero_caption">À consommer sans modération scientifique.</span>
@@ -103,8 +103,8 @@
 
       <section class="calendar-section" id="calendrier" aria-labelledby="calendar-title">
         <div class="section-heading">
-          <div><div class="section-kicker">✦ &nbsp; <span data-i18n="calendar_kicker">VOTRE RENDEZ-VOUS SCIENTIFIQUE</span></div><h2 id="calendar-title"><span data-i18n="calendar_title">Le calendrier</span> <em data-i18n="calendar_title_em">des curiosités.</em></h2></div>
-          <p><span data-i18n="calendar_intro">Choisis une case, laisse-toi surprendre.</span><br><span data-i18n="calendar_intro2">Les surprises s’ouvrent du 1er au 24 décembre.</span></p>
+          <div><div class="section-kicker">✦ &nbsp; <span data-i18n="calendar_kicker">24 SOUVENIRS · 24 DÉCOUVERTES</span></div><h2 id="calendar-title"><span data-i18n="calendar_title">Les petits moments</span> <em data-i18n="calendar_title_em">du CSGA.</em></h2></div>
+          <p><span data-i18n="calendar_intro">Chaque case raconte un souvenir et une découverte.</span><br><span data-i18n="calendar_intro2">Les surprises s’ouvrent du 1er au 24 décembre.</span></p>
         </div>
         <div class="calendar-frame">
           <div class="frame-rail frame-rail-top" aria-hidden="true"><span>✦</span><span>✦</span><span>✦</span></div>
@@ -115,12 +115,12 @@
       </section>
 
       <section class="lower-section" aria-labelledby="how-title">
-        <div class="info-card info-card-large"><div class="info-icon">✴</div><div><span class="micro" data-i18n="recipe">LA RECETTE DU BONHEUR</span><h3 id="how-title"><span data-i18n="recipe_title">Un peu de Noël.</span><br><em data-i18n="recipe_title_em">Beaucoup de neurones.</em></h3><p data-i18n="recipe_body">Chaque fenêtre révèle une surprise puisée dans un assortiment de quiz, faits étonnants et petites expériences. Reviens chaque jour : ton aventure se conserve sur cet appareil.</p></div></div>
-        <div class="info-card info-card-small"><div class="info-icon gift-icon">🎁</div><span class="micro" data-i18n="impatient">POUR LES CURIEUX IMPATIENTS</span><h3><span data-i18n="impatient_title">Tu veux essayer</span><br><span data-i18n="impatient_title2">avant décembre ?</span></h3><p data-i18n="impatient_body">Active le mode démo en haut de la page : les 24 fenêtres deviennent accessibles, sans altérer ta progression officielle.</p></div>
+        <div class="info-card info-card-large"><div class="info-icon">✴</div><div><span class="micro" data-i18n="recipe">DES SOUVENIRS À PARTAGER</span><h3 id="how-title"><span data-i18n="recipe_title">Un Noël ensemble.</span><br><em data-i18n="recipe_title_em">Au cœur du CSGA.</em></h3><p data-i18n="recipe_body">Une journée, un album photo, une histoire collective et une petite curiosité scientifique. Prenez le temps de feuilleter les souvenirs du laboratoire tout au long de décembre.</p></div></div>
+
       </section>
     </main>
 
-    <footer class="site-footer"><div class="footer-brand">Calendar<span>4</span>Christmas <span aria-hidden="true">✦</span></div><p data-i18n="footer">Fait avec de la curiosité, de la rigueur et une pointe de cannelle.</p><span data-i18n="copyright">© 2026 · L'AVENT DE LA SCIENCE</span></footer>
+    <footer class="site-footer"><div class="footer-brand">Calendar<span>4</span>Christmas <span aria-hidden="true">✦</span></div><p data-i18n="footer">Un calendrier de souvenirs et de découvertes, imaginé pour le CSGA.</p><span data-i18n="copyright">© 2026 · L'AVENT DE LA SCIENCE</span></footer>
   </div>
 
   <dialog class="surprise-dialog" id="surprise-dialog" aria-labelledby="dialog-title">
@@ -131,7 +131,7 @@
       <div class="dialog-illustration" id="dialog-illustration" aria-hidden="true">🔬</div>
       <div class="dialog-category" id="dialog-category">LE SAVIEZ-VOUS ?</div>
       <h2 id="dialog-title">Surprise !</h2>
-      <p id="dialog-body"></p>
+      <div class="day-story"><span class="day-story-label" data-i18n="day_story_label">LE SOUVENIR DU JOUR</span><p id="dialog-body"></p></div>
       <div id="album-gallery" class="album-gallery" hidden></div>
       <div class="quiz-area" id="quiz-area" hidden></div>
       <p class="dialog-explanation" id="dialog-explanation" hidden></p>

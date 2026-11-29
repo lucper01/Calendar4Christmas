@@ -7,6 +7,7 @@ const loc=(value)=>value?.[lang()]||value?.fr||value?.en||"";
 let manifest=null, selectedDay=1, loading=false, dirty=false, busy=false;
 let activeMediaId=null, explorerItems=[], savedManifest=null;
 let libraryFolder="all", explorerFolder="all";
+let pendingImportPlan=null, importPreviewUrls=[];
 const control={
  titleFr:$("admin-title-fr"),titleEn:$("admin-title-en"),
  descFr:$("admin-desc-fr"),descEn:$("admin-desc-en"),
@@ -45,10 +46,10 @@ function guard(demoMissing=true){
 }
 function setWords(){
  $("admin-back").textContent=t("← Calendrier","← Calendar");
- $("admin-heading-title").textContent=t("Le calendrier, à votre façon.","Your calendar, your way.");
+ $("admin-heading-title").textContent=t("Un Noël au CSGA, à votre façon.","Your Christmas at CSGA, your way.");
  $("admin-description").textContent=t(
-   "24 journées, une photo ou galerie et une surprise scientifique chaque jour. Toutes les modifications sont enregistrées sur Cloudflare R2.",
-   "24 days, each with a photo gallery and a daily science surprise. All changes are saved to Cloudflare R2.");
+   "Un album et une surprise scientifique pour chaque jour de décembre. Organise tous les souvenirs du CSGA depuis cet espace.",
+   "One photo album and one science surprise for each day of December. Organize all CSGA memories here.");
  $("admin-save").textContent=t("Enregistrer les changements","Save changes");
  $("admin-status").textContent=t("Vérifier les fichiers","Check files");
  $("admin-explore").textContent=t("⛶ Galerie plein écran","⛶ Fullscreen gallery");
@@ -70,6 +71,8 @@ function setWords(){
  $("admin-days-heading").textContent=t("Les 24 journées","All 24 days");
  $("admin-days-hint").textContent=t("Les cases peuvent rester vides pendant la préparation. Attention, Reset all efface aussi les fichiers R2.","Days may remain empty while editing. Warning: Reset all also deletes R2 files.");
  $("admin-selected-heading").textContent=t("Photos de cette journée","Photos for this day");
+ $("admin-desc-fr-label").textContent=t("Description commune aux photos · Français","One description for all photos · French");
+ $("admin-desc-en-label").textContent=t("Description commune aux photos · Anglais","One description for all photos · English");
  $("admin-media-help").textContent=t("Utilisez les flèches pour modifier l'ordre.","Use arrows to reorder photos.");
  $("admin-bonus-heading").textContent=t("Surprise du jour","Daily science bonus");
  $("admin-bonus-kind-label").textContent=t("Type de surprise","Bonus type");
@@ -80,7 +83,18 @@ function setWords(){
  $("admin-library-heading").textContent=t("Médiathèque","Media library");
  $("admin-library-hint").textContent=t("Appuyez sur une photo pour l'affecter au jour sélectionné. Un média peut figurer dans plusieurs jours.","Tap a photo to assign it to the selected day. A media item may appear on multiple days.");
  $("admin-upload-label").textContent=t("Ajouter des photos ou vidéos","Add photos or videos");
- $("admin-folder-import-title").textContent=t("Importer un dossier de 24 jours","Import a folder with 24 days");
+ $("admin-folder-import-title").textContent=t("Choisir le dossier préparé","Choose your prepared folder");
+ $("admin-import-menu").textContent=t("▣ Importer le calendrier","▣ Import calendar");
+ $("admin-import-heading").textContent=t("Importer le calendrier","Import calendar");
+ $("admin-import-subtitle").textContent=t("Prépare tes 24 journées dans des dossiers Jour1 à Jour24, avec des photos et un fichier infos.txt par jour.","Organize your 24 days in Jour1 to Jour24 folders, including photos and one infos.txt per day.");
+ $("admin-import-step1").textContent=t("Sélectionner le dossier","Select the folder");
+ $("admin-import-step1-help").textContent=t("Choisis le dossier parent décompressé. Les photos numérotées sont triées automatiquement.","Choose the extracted parent folder. Numbered photos are automatically sorted.");
+ $("admin-import-step2").textContent=t("Contrôler les 24 journées","Review all 24 days");
+ $("admin-import-step2-help").textContent=t("Vérifie les photos, les titres et les descriptions avant d'importer.","Review photos, titles, and descriptions before importing.");
+ $("admin-import-step3").textContent=t("Enregistrer dans la médiathèque","Save to media library");
+ $("admin-import-step3-help").textContent=t("L'importation conserve les autres fichiers R2. Les descriptions françaises seront traduites en anglais si l'option est activée.","Importing preserves existing R2 files. French descriptions are translated into English if enabled.");
+ $("admin-import-cancel").textContent=t("Annuler","Cancel");
+ $("admin-import-start").textContent=t("Importer les journées","Import selected days");
  $("admin-folder-import-hint").textContent=t("Sélectionne le dossier contenant Jour1 à Jour24 et leurs infos.txt","Select the folder containing Jour1 to Jour24 and their infos.txt files");
  $("admin-folder-mode-title").textContent=t("Affectation des nouvelles photos","New photo assignments");
  $("admin-folder-mode").options[0].textContent=t("Remplacer les photos des jours importés (sans les supprimer de R2)","Replace photos for imported days (keep old files in R2)");
@@ -94,6 +108,7 @@ function setWords(){
  $("admin-locked-action").textContent=t("Revenir au calendrier","Return to calendar");
  $("admin-days-hint").title=t("Le contenu bonus automatique utilise la bibliothèque des 47 surprises scientifiques.","Automatic bonuses use the 47-science-surprise library.");
  if(manifest){writeForm();renderAll();}
+ if(pendingImportPlan)renderImportPreview();
 }
 function el(tag,className,text){
  const node=document.createElement(tag);if(className)node.className=className;
@@ -151,19 +166,7 @@ function renderSelected(){
    remove.type="button";remove.title=t("Retirer de ce jour","Remove from day");
    remove.onclick=()=>{writeForm();day.media.splice(index,1);markDirty();renderAll()};
    controls.append(remove);card.append(controls);
-   const captions=el("div","admin-caption-fields");
-   const capFr=el("label","",t("Légende · FR","Caption · FR"));
-   const inputFr=el("input");inputFr.type="text";inputFr.maxLength=800;
-   inputFr.value=item.caption?.fr||"";
-   inputFr.addEventListener("input",()=>{item.caption.fr=inputFr.value;markDirty()});
-   capFr.append(inputFr);
-   const capEn=el("label","",t("Légende · EN","Caption · EN"));
-   const inputEn=el("input");inputEn.type="text";inputEn.maxLength=800;
-   inputEn.value=item.caption?.en||"";
-   inputEn.addEventListener("input",()=>{item.caption.en=inputEn.value;markDirty()});
-   capEn.append(inputEn);
-   captions.append(capFr,capEn);
-   card.append(captions);grid.append(card);
+   grid.append(card);
  });
 }
 function assignedDays(id){return manifest.days.filter(d=>d.media.includes(id)).map(d=>d.day);}
@@ -473,21 +476,35 @@ function translationCandidates(){
 async function translatePending(){
  const candidates=translationCandidates();
  if(!candidates.length)return;
- const count=candidates.length;
- for(let i=0;i<count;i+=20){
-   const chunk=candidates.slice(i,i+20);
+ // Translate each non-empty paragraph line separately so deliberate blank
+ // lines and paragraph breaks in infos.txt survive in the English version.
+ const units=[];
+ const layouts=candidates.map(candidate=>{
+   const lines=candidate.fr.split("\n");
+   const positions=lines.map(line=>{
+     if(!line.trim())return null;
+     const index=units.length;
+     units.push({text:line.trim(),translation:""});
+     return index;
+   });
+   return {candidate,positions};
+ });
+ for(let i=0;i<units.length;i+=20){
+   const chunk=units.slice(i,i+20);
    message(t("Traduction anglaise automatique : ","Translating to English: ")+
-     (i+chunk.length)+"/"+count);
+     (i+chunk.length)+"/"+units.length);
    const out=await api("/api/admin/translate",{
      method:"POST",headers:{"Content-Type":"application/json"},
-     body:JSON.stringify({texts:chunk.map(x=>x.fr)})
+     body:JSON.stringify({texts:chunk.map(x=>x.text)})
    });
    if(!Array.isArray(out.translations)||out.translations.length!==chunk.length)
      throw Error(t("Réponse de traduction incomplète.","Incomplete translation result."));
-   chunk.forEach((p,j)=>{
-     if(typeof p.set==="function")p.set(out.translations[j]);
-     else p.en=out.translations[j];
-   });
+   chunk.forEach((unit,j)=>{unit.translation=out.translations[j];});
+ }
+ for(const {candidate,positions} of layouts){
+   const en=positions.map(i=>i===null?"":units[i].translation).join("\n");
+   if(typeof candidate.set==="function")candidate.set(en);
+   else candidate.en=en;
  }
 }
 async function save(){
@@ -521,7 +538,70 @@ function folderProgress(text,error=false){
  const node=$("admin-folder-progress");
  node.textContent=text;node.classList.toggle("is-error",error);
 }
-async function importDayFolders(files){
+function countImportable(plan){
+ return plan.days.filter(d=>d.files.length>0||Boolean(d.title?.trim())||Boolean(d.description?.trim())).length;
+}
+function renderImportPreview(){
+ for(const url of importPreviewUrls)URL.revokeObjectURL(url);
+ importPreviewUrls=[];
+ const plan=pendingImportPlan,grid=$("admin-import-preview");
+ grid.replaceChildren();
+ $("admin-import-start").disabled=!plan||plan.errors.length>0||countImportable(plan)===0||busy||dirty;
+ if(!plan){$("admin-import-summary").textContent=t("Sélectionne un dossier pour afficher l'aperçu.","Choose a folder to preview its contents.");return;}
+ const issues=[...plan.errors,...plan.warnings];
+ $("admin-import-summary").textContent=t("Dossiers détectés : ","Folders detected: ")+plan.days.length+
+   " / 24 · "+plan.fileCount+t(" média(s) · "," media · ")+
+   countImportable(plan)+t(" journée(s) à actualiser."," day(s) to update.")+
+   (issues.length?" · "+issues.length+t(" avertissement(s)"," issue(s)"):"");
+ if(issues.length){
+   const warnings=el("div","admin-import-issues");
+   for(const warning of issues)warnings.append(el("p","",warning));
+   grid.append(warnings);
+ }
+ const byDay=new Map(plan.days.map(day=>[day.day,day]));
+ for(let day=1;day<=24;day++){
+   const info=byDay.get(day);
+   const card=el("article","admin-import-day"+(info&&(info.files.length||info.title?.trim()||info.description?.trim())?" is-ready":" is-empty"));
+   const heading=el("div","admin-import-day-heading");
+   heading.append(el("strong","",t("Jour ","Day ")+String(day).padStart(2,"0")),
+     el("span","",String(info?.files.length||0)+" "+t("média(s)","media")));
+   card.append(heading);
+   if(info?.title?.trim())card.append(el("h4","",info.title));
+   if(info?.description?.trim())card.append(el("p","admin-import-day-desc",info.description));
+   if(info?.files.length){
+     const thumbs=el("div","admin-import-thumbnails");
+     for(const file of info.files.slice(0,4)){
+       if(!file.type?.startsWith("image/")&&!/\\.(jpg|jpeg|png|webp)$/i.test(file.name))continue;
+       const thumb=el("img","admin-import-thumb");
+       const url=URL.createObjectURL(file);
+       importPreviewUrls.push(url);
+       thumb.src=url;thumb.alt=file.name;thumb.loading="lazy";
+       thumbs.append(thumb);
+     }
+     if(thumbs.childElementCount)card.append(thumbs);
+     const names=el("p","admin-import-filenames",info.files.map(f=>f.name).join("  ·  "));
+     card.append(names);
+   }else if(!info?.title?.trim()&&!info?.description?.trim()){
+     card.append(el("p","admin-import-empty-text",t("Aucun changement prévu","No changes planned")));
+   }
+   grid.append(card);
+ }
+}
+async function previewDayFolders(files){
+ if(busy)return;
+ pendingImportPlan=null;
+ $("admin-import-start").disabled=true;
+ folderProgress(t("Analyse des dossiers en cours…","Inspecting folder contents…"));
+ try{
+   pendingImportPlan=await window.C4C_FOLDER_IMPORT.parseFolderFiles(files);
+   folderProgress(pendingImportPlan.errors.length?
+     t("Certains fichiers doivent être corrigés avant l'importation.","Some files need fixing before import."):
+     t("Aperçu prêt. Vérifie les journées ci-dessous.","Preview ready. Review days below."),
+     pendingImportPlan.errors.length>0);
+ }catch(error){folderProgress(error.message,true);}
+ renderImportPreview();
+}
+async function importDayFolders(plan){
  if(busy||!manifest)return;
  const input=$("admin-folder-input");
  try{
@@ -530,8 +610,7 @@ async function importDayFolders(files){
        "Save existing changes before importing a folder."),true);
      return;
    }
-   const plan=await window.C4C_FOLDER_IMPORT.parseFolderFiles(files);
-   if(plan.errors.length){
+   if(!plan||plan.errors.length){
      folderProgress(plan.errors.join(" ; "),true);
      return;
    }
@@ -561,6 +640,9 @@ async function importDayFolders(files){
        t("Les photos seront ajoutées aux jours existants.","Photos will be appended to existing days."))+warning;
    if(!window.confirm(summary))return;
    busy=true;input.disabled=true;
+   $("admin-import-start").disabled=true;
+   $("admin-import-close").disabled=true;
+   $("admin-import-cancel").disabled=true;
    $("admin-save").disabled=true;
    const uploaded=new Map(activeDays.map(d=>[d.day,[]]));
    let done=0;
@@ -616,6 +698,8 @@ async function importDayFolders(files){
    folderProgress(t("Importation terminée : ","Import completed: ")+
      total+t(" média(s), "," media, ")+activeDays.length+t(" journée(s) actualisée(s).",
        " day(s) updated."));
+   pendingImportPlan=null;
+   $("admin-import-dialog").close();
  }catch(e){
    folderProgress(t("Erreur pendant l'importation : ","Import error: ")+e.message+
      (dirty?t(" Les changements préparés sont encore affichés, enregistre-les avant de recharger.",
@@ -623,8 +707,11 @@ async function importDayFolders(files){
    if(manifest)renderAll();
  }finally{
    busy=false;input.disabled=false;
+   $("admin-import-close").disabled=false;
+   $("admin-import-cancel").disabled=false;
    $("admin-save").disabled=false;
    input.value="";
+   renderImportPreview();
  }
 }
 async function upload(files){
@@ -679,7 +766,22 @@ $("admin-save").onclick=save;
 $("admin-status").onclick=status;
 $("admin-library-search").addEventListener("input",()=>manifest&&renderLibrary());
 $("admin-upload-input").addEventListener("change",event=>upload([...event.target.files]));
-$("admin-folder-input").addEventListener("change",event=>importDayFolders([...event.target.files]));
+$("admin-folder-input").addEventListener("change",event=>previewDayFolders([...event.target.files]));
+$("admin-import-menu").onclick=()=>{
+ if(!manifest)return;
+ writeForm();
+ $("admin-import-dialog").showModal();
+ renderImportPreview();
+};
+$("admin-import-close").onclick=()=>{if(!busy)$("admin-import-dialog").close();};
+$("admin-import-cancel").onclick=()=>{if(!busy)$("admin-import-dialog").close();};
+$("admin-import-start").onclick=()=>{if(pendingImportPlan&&!busy)void importDayFolders(pendingImportPlan);};
+$("admin-import-dialog").addEventListener("cancel",event=>{if(busy)event.preventDefault();});
+$("admin-import-dialog").addEventListener("close",()=>{
+ for(const url of importPreviewUrls)URL.revokeObjectURL(url);
+ importPreviewUrls=[];
+});
+$("admin-folder-mode").addEventListener("change",renderImportPreview);
 control.bonus.addEventListener("change",()=>{showBonusForm();markDirty()});
 Object.values(control).forEach(field=>{
  if(field!==control.bonus)field.addEventListener("input",markDirty);

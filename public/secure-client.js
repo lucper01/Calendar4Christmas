@@ -114,13 +114,32 @@
     const gallery=$("album-gallery");
     gallery.replaceChildren();
     const items=currentAlbum.media||[];
-    if(!items.length) {gallery.append(make("p","album-empty",t("no_photos")));return;}
-    const item=items[currentSlide]||items[0];
+    if(!items.length) {
+      gallery.append(make("p","album-empty",t("no_photos")));
+      return;
+    }
+    currentSlide=Math.max(0,Math.min(currentSlide,items.length-1));
+    const item=items[currentSlide];
     const stage=make("div","album-stage");
+    stage.setAttribute("aria-label",t("album_progress",{current:currentSlide+1,total:items.length}));
     stage.append(mediaNode(item));
+    if(items.length>1){
+      let touchStart=null;
+      stage.addEventListener("touchstart",event=>{
+        if(event.touches.length===1)touchStart={x:event.touches[0].clientX,y:event.touches[0].clientY};
+      },{passive:true});
+      stage.addEventListener("touchend",event=>{
+        if(!touchStart||event.changedTouches.length!==1)return;
+        const dx=event.changedTouches[0].clientX-touchStart.x;
+        const dy=event.changedTouches[0].clientY-touchStart.y;
+        touchStart=null;
+        if(Math.abs(dx)>55 && Math.abs(dx)>Math.abs(dy)*1.3){
+          currentSlide=(currentSlide+(dx<0?1:-1)+items.length)%items.length;
+          showSlide();
+        }
+      },{passive:true});
+    }
     gallery.append(stage);
-    const caption=localized(item.caption);
-    if(caption)gallery.append(make("p","album-caption",caption));
     if(items.length>1){
       const controls=make("div","album-nav");
       const prev=make("button","album-arrow","‹");
@@ -132,8 +151,32 @@
       next.addEventListener("click",()=>{currentSlide=(currentSlide+1)%items.length;showSlide()});
       controls.append(prev,count,next);
       gallery.append(controls);
+      const thumbs=make("div","album-thumbnails");
+      thumbs.setAttribute("role","group");
+      thumbs.setAttribute("aria-label",t("secure_album"));
+      items.forEach((media,index)=>{
+        const button=make("button","album-thumb"+(index===currentSlide?" is-active":""));
+        button.type="button";
+        button.setAttribute("aria-label",t("album_progress",{current:index+1,total:items.length}));
+        button.setAttribute("aria-pressed",String(index===currentSlide));
+        if(media.type==="video"){
+          const symbol=make("span","album-thumb-video","▶");
+          symbol.setAttribute("aria-hidden","true");
+          button.append(symbol);
+        }else{
+          const thumb=mediaNode(media);
+          thumb.className="album-thumb-image";
+          thumb.loading="lazy";
+          button.append(thumb);
+        }
+        button.addEventListener("click",()=>{currentSlide=index;showSlide()});
+        thumbs.append(button);
+      });
+      gallery.append(thumbs);
     }
     gallery.append(make("p","album-media-type",item.type==="video"?t("video_label"):t("photo_label")));
+    // The album title and description are shared by the full day, not per photo.
+    // Render the scientific bonus only once, below this day's photo collection.
     gallery.append(renderBonus(currentAlbum.day));
   }
   function render() {
