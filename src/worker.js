@@ -184,12 +184,12 @@ function validateManifest(data){
     if(!Number.isInteger(d.day)||d.day<1||d.day>24||days.has(d.day) ||
        d.type!=="album"||!validLocale(d.title,180,true)||
        !validLocale(d.description,3000)||!Array.isArray(d.media)||
-       d.media.length<1||d.media.length>50||
+       d.media.length>50||
        d.media.some(id=>!ids.has(id))||
-       (new Set(d.media)).size!==d.media.length)return "Il faut au moins une photo ou vidéo valide par jour.";
+       (new Set(d.media)).size!==d.media.length)return "Répartition ou contenu du jour invalide.";
     days.add(d.day);
     const b=d.bonus||{type:"surprise"};
-    if(!["surprise","quiz","info"].includes(b.type))return "Bonus inconnu.";
+    if(!["none","surprise","quiz","info"].includes(b.type))return "Bonus inconnu.";
     if(b.type==="info"&&(!validLocale(b.title,180,true)||!validLocale(b.body,3000,true)))return "Information quotidienne invalide.";
     if(b.type==="quiz" && (!validLocale(b.question,320,true) ||
        !b.options || !["fr","en"].every(lang=>Array.isArray(b.options[lang]) &&
@@ -206,6 +206,23 @@ async function adminApi(request,env,path,method,calendar){
   if(!env.MEDIA)return error(503,"Stockage R2 indisponible.");
   if(path==="/api/admin/calendar" && method==="GET")
     return calendar?send({ok:true,manifest:calendar}):error(404,"Manifeste absent.");
+  if(path==="/api/admin/reset-all" && method==="POST"){
+    if(!originOk(request))return error(403,"Origine non autorisée.");
+    if(!calendar)return error(404,"Manifeste introuvable.");
+    const body=await readJson(request,512);
+    if(body?.confirm!=="RESET ALL 24")return error(400,"Confirmation RESET ALL 24 requise.");
+    const reset={...calendar,days:calendar.days.map(d=>({
+      ...d,title:{fr:"Jour "+d.day,en:"Day "+d.day},
+      description:{fr:"",en:""},media:[],bonus:{type:"none"}
+    }))};
+    const invalid=validateManifest(reset);
+    if(invalid)return error(400,invalid);
+    await env.MEDIA.put(MANIFEST,JSON.stringify(reset),{
+      httpMetadata:{contentType:"application/json"}
+    });
+    return send({ok:true,daysReset:24,mediaPreserved:reset.mediaLibrary.length,
+      message:"Les 24 journées ont été vidées. Les médias R2 sont conservés."});
+  }
   if(path==="/api/admin/calendar" && method==="PUT"){
     if(!originOk(request))return error(403,"Origine non autorisée.");
     const body=await readJson(request);
@@ -269,7 +286,7 @@ async function adminApi(request,env,path,method,calendar){
     const body=await readJson(request,512);
     if(!body || body.confirm!==id)return error(400,"Confirmation explicite requise.");
     const affected=calendar.days.filter(d=>d.media.includes(id)).map(d=>d.day);
-    const sole=calendar.days.filter(d=>d.media.length===1&&d.media.includes(id)).map(d=>d.day);
+    const sole=[]; // Deleting the last assigned photo now leaves the day empty.
     if(sole.length)return send({ok:false,error:"Cette photo est la seule du jour : remplace-la avant de la supprimer.",days:sole},409);
     const revised={
       ...calendar,
