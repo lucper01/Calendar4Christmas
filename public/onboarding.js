@@ -71,6 +71,12 @@ function renderText(){
  $("welcome-open-link").setAttribute("aria-label",t("Revoir le tutoriel","View the tutorial"));
  $("podium-open-link").setAttribute("aria-label",t("Voir le podium des QCM","View the quiz podium"));
  $("podium-title").textContent=t("Le podium de Noël","The Christmas podium");
+ $("podium-overline").textContent=t("NOËL AU CSGA · 2026","CHRISTMAS AT CSGA · 2026");
+ $("podium-eyebrow").textContent=t("LE CLASSEMENT SCIENTIFIQUE","THE SCIENCE LEADERBOARD");
+ $("podium-subtitle").textContent=t("24 journées. 24 questions. Qui aura le plus de bonnes réponses ?",
+   "24 days. 24 questions. Who will score the most correct answers?");
+ $("podium-foot").textContent=t("Le podium sera dévoilé le 25 décembre à 9 h, heure de Paris.",
+   "The podium will be revealed on 25 December at 9 am Paris time.");
  $("podium-close").setAttribute("aria-label",t("Fermer le podium","Close leaderboard"));
  showScore();
 }
