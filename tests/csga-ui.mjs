@@ -74,6 +74,8 @@ assert.ok(html.includes('id="welcome-never-show"'),"Tutoriel has an explicit nev
 assert.ok(welcome.includes('c4c-hide-welcome-2026'),"Tutorial opt-out uses its own independent preference");
 assert.ok(welcome.includes('if($("welcome-never-show").checked)'),"Only explicit checkbox persists tutorial opt-out");
 assert.ok(welcome.includes('else localStorage.removeItem(TUTORIAL_KEY)'),"Unchecking restores tutorial next visit");
+assert.ok(welcome.includes('if(registered && identity)'),"Returning participants reuse their profile rather than creating duplicates");
+assert.ok(welcome.includes('$("welcome-nickname").readOnly=registered'),"Existing participant nickname is protected");
 assert.ok(secure.includes('make("p","daily-bonus-context",localized(quiz.context))'),"QCM experimental context displayed before options");
 assert.ok(quizSource.includes('"context": {'),"24 QCMs have a study-oriented introduction");
 assert.ok(html.includes('id="admin'),"Page keeps accessible menus");
