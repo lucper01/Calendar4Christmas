@@ -275,7 +275,13 @@ body.calendar-only-layout .site-header .edition,
 body.calendar-only-layout .site-header #lock-again,
 body.calendar-only-layout .site-header #sound-toggle{display:none!important}
 body.calendar-only-layout #preview-toggle{display:none!important}
-body.calendar-only-layout.admin-entry-enabled #preview-toggle{display:inline-flex!important}
+/* The specific owner rule must win over visitor-calendar's !important hide. */
+body.calendar-only-layout.admin-entry-enabled #preview-toggle,
+body.calendar-only-layout.visitor-calendar.admin-entry-enabled #preview-toggle{
+  display:inline-flex!important;
+  visibility:visible!important;
+  pointer-events:auto!important;
+}
 @media(max-width:850px){body.calendar-only-layout .calendar-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:540px){
  body.calendar-only-layout .site-shell{width:calc(100% - 16px)}
