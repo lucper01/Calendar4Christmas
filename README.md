@@ -38,7 +38,7 @@ Dans l'administration, **Galerie plein écran** ouvre une médiathèque agrandie
 
 - **Retirer d'un jour** : délie simplement la photo de cette journée ; elle reste dans R2 et peut être réaffectée.
 - **Supprimer définitivement** : retire le média de toutes les journées, de la médiathèque et supprime son objet R2. Cette opération ne peut pas être annulée.
-- **Reset all** : remet à zéro les 24 journées, leurs affectations, titres et contenus personnalisés, mais conserve **toutes les photographies et vidéos dans R2**. Une double confirmation est demandée. Les cases peuvent rester vides pendant la phase de préparation.
+- **Reset all · galerie comprise** : remet à zéro les 24 journées et leurs contenus, **vide la médiathèque et supprime définitivement toutes les photos/vidéos stockées sous `media/` dans R2**, y compris les fichiers éventuellement orphelins. Le fichier racine `calendar.json` est conservé sous une forme vide afin de permettre la reconstruction. Deux confirmations sont exigées, dont la saisie de `SUPPRIMER TOUT`. En cas de suppression incomplète, relancer Reset all permet de terminer le nettoyage. **Cette opération est irréversible.**
 
 ## Traduction automatique français vers anglais
 
