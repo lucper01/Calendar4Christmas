@@ -179,7 +179,13 @@
         showToast(t("locked_day",{day}));
         return;
       }
-      openDoor(day);
+      if(el.classList.contains("is-opening"))return;
+      if(opened || reducedMotion){openDoor(day);return;}
+      // Animate the flap before opening the album; retain keyboard activation.
+      el.classList.add("is-opening");
+      el.disabled=true;
+      play("open");
+      window.setTimeout(()=>openDoor(day),460);
     });
     return el;
   }
@@ -250,6 +256,8 @@
 
   function openDoor(day) {
     activeDay = day;
+    // Show the QCM immediately, even if the album metadata or media fails.
+    window.C4C_SECURE?.displayDayQuiz(day);
     const wasOpened = state.opened.includes(day) || (demo && previewOpened.has(day));
     const album = window.C4C_SECURE?.getDay(day);
     const isAlbum = album?.type==="album";
@@ -271,9 +279,14 @@
       $("dialog-title").textContent=t("loading");
       $("dialog-body").textContent="";
     } else {
-      $("reroll-button").hidden=false;
+      $("reroll-button").hidden=true;
       $("album-gallery").hidden=true;
-      showSurprise(day, item);
+      $("quiz-area").hidden=true;
+      $("quiz-area").replaceChildren();
+      $("dialog-category").textContent=t("daily_bonus");
+      $("dialog-illustration").textContent="🔬";
+      $("dialog-title").textContent=(window.C4C_I18N?.lang==="en"?"Science surprise":"Surprise scientifique");
+      $("dialog-body").textContent=(window.C4C_I18N?.lang==="en"?"Today's question awaits you below.":"La question du jour t'attend ci-dessous.");
     }
     renderGrid();
     $("surprise-dialog").showModal();
