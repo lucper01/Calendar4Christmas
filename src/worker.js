@@ -251,19 +251,17 @@ async function adminApi(request,env,path,method,calendar){
     try{
       // Remove all private gallery objects, including uploads orphaned by
       // previous interrupted operations. Keep the root calendar.json object.
-      let cursor;
       for(let page=0;page<1000;page++){
-        const listed=await env.MEDIA.list({prefix:MEDIA_PREFIX,limit:500,...(cursor?{cursor}:{})});
+        // Always list from the beginning after deletion, preventing skips
+        // when the underlying storage listing changes between pages.
+        const listed=await env.MEDIA.list({prefix:MEDIA_PREFIX,limit:500});
         const keys=listed.objects.map(x=>x.key).filter(k=>k.startsWith(MEDIA_PREFIX));
-        if(keys.length){
-          for(let start=0;start<keys.length;start+=100){
-            const batch=keys.slice(start,start+100);
-            await env.MEDIA.delete(batch);
-            deleted+=batch.length;
-          }
+        if(!keys.length)break;
+        for(let start=0;start<keys.length;start+=100){
+          const batch=keys.slice(start,start+100);
+          await env.MEDIA.delete(batch);
+          deleted+=batch.length;
         }
-        if(!listed.truncated || !listed.cursor)break;
-        cursor=listed.cursor;
       }
       const check=await env.MEDIA.list({prefix:MEDIA_PREFIX,limit:1});
       remaining=check.objects.length;
