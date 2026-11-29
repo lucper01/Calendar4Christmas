@@ -317,6 +317,12 @@
     $("preview-toggle").setAttribute("aria-pressed", String(demo));
     $("preview-label").textContent = demo ? t("quit_demo") : t("demo");
     $("admin-link").hidden = !demo;
+    // Visitors see only the calendar, whether on mobile or desktop.
+    // A discreet ?admin=1 entry makes the demo control visible for its owner.
+    // This is UI presentation only: all access remains code/session-checked.
+    const adminEntry=new URLSearchParams(window.location.search).has("admin");
+    document.body.classList.toggle("visitor-calendar",!demo);
+    document.body.classList.toggle("admin-entry-enabled",demo||adminEntry);
   }
 
   function createSnow() {
