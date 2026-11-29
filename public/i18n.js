@@ -27,7 +27,7 @@
       message_complete:"Toutes les surprises sont au rendez-vous !",
       message_opened_today:"C'est noté ! À demain pour la suite.", message_today:"Une nouvelle fenêtre t'attend aujourd'hui !",
       calendar_kicker:"24 SOUVENIRS · 24 DÉCOUVERTES", calendar_title:"Les petits moments", calendar_title_em:"du CSGA.",
-      calendar_intro:"Choisis une case, laisse-toi surprendre.", calendar_intro2:"Les surprises s'ouvrent du 1er au 24 décembre.",
+      calendar_intro:"Chaque case raconte un souvenir et une découverte.", calendar_intro2:"Une nouvelle surprise à ouvrir du 1er au 24 décembre.",
       december:"DÉC.", discovered:"DÉCOUVERT", closed:"FERMÉ", open:"OUVRIR", preview:"APERÇU",
       legend_ready:"À découvrir", legend_discovered:"Découverte", legend_locked:"Encore un peu de patience",
       recipe:"DES SOUVENIRS À PARTAGER", recipe_title:"Un Noël ensemble.", recipe_title_em:"Au cœur du CSGA.",
