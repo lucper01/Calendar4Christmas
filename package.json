@@ -1,12 +1,12 @@
 {
   "name": "calendar4christmas",
   "private": true,
-  "version": "2.2.0",
+  "version": "2.3.0",
   "type": "module",
   "description": "Bilingual Advent calendar: Cloudflare Access, M2CSGA frontend gate and private R2 photo albums",
   "scripts": {
     "check": "node --check src/worker.js && node --check public/access.js && node --check public/app.js && node --check public/i18n.js && node --check public/secure-client.js && node --check public/surprises.en.js && node --check public/admin.js && node --check public/import-folders.js",
-    "test": "node tests/smoke.mjs && node tests/folder-import.mjs",
+    "test": "node tests/smoke.mjs && node tests/folder-import.mjs && node tests/csga-ui.mjs",
     "dev": "wrangler dev",
     "deploy": "wrangler deploy"
   },
