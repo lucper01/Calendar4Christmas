@@ -66,8 +66,7 @@ function setWords(){
    const opts=$(id).options;
    for(const [i,fr,en] of [[0,"Tous les médias","All media"],[1,"Photographies","Photos"],[2,"Vidéos","Videos"],[3,"Non affectés","Unassigned"]])opts[i].textContent=t(fr,en);
  }
- $("admin-translate").textContent=t("Traduire FR → EN","Translate FR → EN");
- $("admin-auto-translate-text").textContent=t("Traduction anglaise automatique à l’enregistrement","Auto-translate English when saving");
+ $("admin-export-translations").textContent=t("Exporter les textes FR/EN","Export FR/EN texts");
  $("admin-days-heading").textContent=t("Les 24 journées","All 24 days");
  $("admin-days-hint").textContent=t("Les cases peuvent rester vides pendant la préparation. Attention, Reset all efface aussi les fichiers R2.","Days may remain empty while editing. Warning: Reset all also deletes R2 files.");
  $("admin-selected-heading").textContent=t("Photos de cette journée","Photos for this day");
@@ -91,7 +90,7 @@ function setWords(){
  $("admin-import-step2").textContent=t("Contrôler les 24 journées","Review all 24 days");
  $("admin-import-step2-help").textContent=t("Vérifie les photos, les titres et les descriptions avant d'importer.","Review photos, titles, and descriptions before importing.");
  $("admin-import-step3").textContent=t("Enregistrer dans la médiathèque","Save to media library");
- $("admin-import-step3-help").textContent=t("L'importation conserve les autres fichiers R2. Les descriptions françaises seront traduites en anglais si l'option est activée.","Importing preserves existing R2 files. French descriptions are translated into English if enabled.");
+ $("admin-import-step3-help").textContent=t("L'importation conserve les fichiers R2 existants. Les textes anglais peuvent être revus manuellement depuis l'éditeur.","Importing keeps existing R2 files. English text can be reviewed and edited manually.");
  $("admin-import-cancel").textContent=t("Annuler","Cancel");
  $("admin-import-start").textContent=t("Importer les journées","Import selected days");
  $("admin-folder-import-hint").textContent=t("Sélectionne le dossier contenant Jour1 à Jour24 et leurs infos.txt","Select the folder containing Jour1 to Jour24 and their infos.txt files");
@@ -330,34 +329,6 @@ async function resetAll(){
    window.alert(t("La remise à zéro n'a pas pu être confirmée. ","Reset could not be confirmed. ")+e.message);
  }finally{busy=false;$("admin-reset-all").disabled=false;}
 }
-async function translateCurrent(){
- if(!manifest||busy)return;
- writeForm();
- const day=current(),bonus=day.bonus||{type:"none"};
- const fields=[["title",day.title],["description",day.description]];
- if(bonus.type==="info")fields.push(["bonusTitle",bonus.title],["bonusBody",bonus.body]);
- if(bonus.type==="quiz"){
-   fields.push(["question",bonus.question],["explanation",bonus.explanation]);
-   bonus.options.fr.forEach((v,i)=>fields.push(["option"+i,{fr:v,en:bonus.options.en[i]||""}]));
- }
- const inputs=fields.filter(([,v])=>v?.fr?.trim()).map(([,v])=>v.fr);
- if(!inputs.length)return;
- busy=true;$("admin-translate").disabled=true;
- try{
-   const output=await api("/api/admin/translate",{
-     method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({texts:inputs})
-   });
-   let i=0;
-   for(const [key,value] of fields){
-     if(!value?.fr?.trim())continue;
-     const en=output.translations[i++];
-     if(key.startsWith("option"))bonus.options.en[Number(key.slice(6))]=en;
-     else value.en=en;
-   }
-   markDirty();renderAll();
-   message(t("Traduction anglaise générée. Vérifie-la puis enregistre.","English translation generated. Review and save."));
- }catch(e){message(e.message,true);}finally{busy=false;$("admin-translate").disabled=false;}
-}
 function renderLibrary(){
  const grid=$("admin-library-grid"),term=$("admin-library-search").value.trim().toLowerCase();
  const filter=$("admin-library-filter").value;
@@ -443,90 +414,30 @@ async function load(){
    message(t("Le calendrier est prêt à être personnalisé.","Calendar ready to edit."));
  }catch(error){guard(true);message(error.message,true)}
 }
-function translationCandidates(){
- const candidates=[];
- function pair(newText,oldText){
-   if(!newText||typeof newText.fr!=="string"||!newText.fr.trim())return;
-   const changed=!oldText||newText.fr!==oldText.fr||!newText.en?.trim();
-   const manuallyEdited=oldText&&newText.en!==oldText.en;
-   if(changed&&!manuallyEdited)candidates.push(newText);
- }
- for(const day of manifest.days){
-   const old=savedManifest?.days.find(x=>x.day===day.day);
-   pair(day.title,old?.title);pair(day.description,old?.description);
-   const b=day.bonus||{},o=old?.bonus||{};
-   if(b.type==="info"){pair(b.title,o.title);pair(b.body,o.body);}
-   if(b.type==="quiz"){
-     pair(b.question,o.question);pair(b.explanation,o.explanation);
-     for(let i=0;i<(b.options?.fr?.length||0);i++){
-       const fr=b.options.fr[i];const en=b.options.en[i]||"";
-       const origFr=o.options?.fr?.[i],origEn=o.options?.en?.[i];
-       if(fr&&(!origFr||fr!==origFr||!en)&&(!o.options||en===origEn))
-         candidates.push({fr,en,set:value=>{b.options.en[i]=value;}});
-     }
-   }
- }
- for(const media of manifest.mediaLibrary){
-   const old=savedManifest?.mediaLibrary.find(m=>m.id===media.id);
-   pair(media.caption,old?.caption);pair(media.alt,old?.alt);
- }
- return candidates;
-}
-async function translatePending(){
- const candidates=translationCandidates();
- if(!candidates.length)return;
- // Translate each non-empty paragraph line separately so deliberate blank
- // lines and paragraph breaks in infos.txt survive in the English version.
- const units=[];
- const layouts=candidates.map(candidate=>{
-   const lines=candidate.fr.split("\n");
-   const positions=lines.map(line=>{
-     if(!line.trim())return null;
-     // Workers AI translates bounded fragments. A description may contain
-     // paragraphs much longer than one API translation request.
-     const indices=[];
-     let pending=line.trim();
-     while(pending.length){
-       let take=Math.min(1800,pending.length);
-       if(take<pending.length){
-         const boundary=pending.lastIndexOf(" ",take);
-         if(boundary>=take/2)take=boundary+1;
-       }
-       const part=pending.slice(0,take).trim();
-       if(part){
-         indices.push(units.length);
-         units.push({text:part,translation:""});
-       }
-       pending=pending.slice(take);
-     }
-     return indices;
-   });
-   return {candidate,positions};
- });
- for(let i=0;i<units.length;i+=20){
-   const chunk=units.slice(i,i+20);
-   message(t("Traduction anglaise automatique : ","Translating to English: ")+
-     (i+chunk.length)+"/"+units.length);
-   const out=await api("/api/admin/translate",{
-     method:"POST",headers:{"Content-Type":"application/json"},
-     body:JSON.stringify({texts:chunk.map(x=>x.text)})
-   });
-   if(!Array.isArray(out.translations)||out.translations.length!==chunk.length)
-     throw Error(t("Réponse de traduction incomplète.","Incomplete translation result."));
-   chunk.forEach((unit,j)=>{unit.translation=out.translations[j];});
- }
- for(const {candidate,positions} of layouts){
-   const en=positions.map(indices=>indices===null?"":indices.map(i=>units[i].translation).join(" ")).join("\n");
-   if(typeof candidate.set==="function")candidate.set(en);
-   else candidate.en=en;
- }
+function exportTranslationTexts(){
+ if(!manifest)return;
+ writeForm();
+ const exportData={
+  version:1,year:manifest.year,
+  note:"Editorial translations. Keep day numbers and scientific meaning unchanged.",
+  days:manifest.days.map(d=>({
+   day:d.day,title:d.title,description:d.description,bonus:d.bonus
+  }))
+ };
+ const data=new Blob([JSON.stringify(exportData,null,2)],{type:"application/json;charset=utf-8"});
+ const url=URL.createObjectURL(data);
+ const link=document.createElement("a");
+ link.href=url;link.download="Calendar4Christmas_traductions_FR_EN.json";
+ document.body.append(link);link.click();link.remove();
+ URL.revokeObjectURL(url);
+ message(t("Textes exportés pour relecture et traduction manuelle.","Texts exported for editorial review."));
 }
 async function save(){
  if(!manifest||busy)return;
  writeForm();
  busy=true;$("admin-save").disabled=true;
  try{
-   if($("admin-auto-translate").checked)await translatePending();
+
    const result=await api("/api/admin/calendar",{
      method:"PUT",headers:{"Content-Type":"application/json"},
      body:JSON.stringify(manifest)
@@ -708,7 +619,7 @@ async function importDayFolders(plan){
    libraryFolder="day"+selectedDay;
    explorerFolder="day"+selectedDay;
    dirty=true;$("admin-save").classList.add("has-changes");
-   if($("admin-auto-translate").checked)await translatePending();
+
    await api("/api/admin/calendar",{
      method:"PUT",headers:{"Content-Type":"application/json"},
      body:JSON.stringify(manifest)
@@ -779,7 +690,7 @@ $("admin-lightbox-add").onclick=()=>{
 };
 $("admin-lightbox-delete").onclick=()=>deleteMedia(activeMediaId);
 $("admin-reset-all").onclick=resetAll;
-$("admin-translate").onclick=translateCurrent;
+$("admin-export-translations").onclick=exportTranslationTexts;
 $("admin-explorer-search").addEventListener("input",renderExplorer);
 $("admin-explorer-filter").addEventListener("change",renderExplorer);
 $("admin-library-filter").addEventListener("change",renderLibrary);
