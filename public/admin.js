@@ -5,6 +5,7 @@ const t=(fr,en)=>window.C4C_I18N?.lang==="en"?en:fr;
 const lang=()=>window.C4C_I18N?.lang||"fr";
 const loc=(value)=>value?.[lang()]||value?.fr||value?.en||"";
 let manifest=null, selectedDay=1, loading=false, dirty=false, busy=false;
+let activeMediaId=null, explorerItems=[];
 const control={
  titleFr:$("admin-title-fr"),titleEn:$("admin-title-en"),
  descFr:$("admin-desc-fr"),descEn:$("admin-desc-en"),
@@ -37,6 +38,8 @@ function guard(demoMissing=true){
  $("admin-workspace").hidden=demoMissing;
  $("admin-save").disabled=demoMissing;
  $("admin-status").disabled=demoMissing;
+ $("admin-explore").disabled=demoMissing;
+ $("admin-reset-all").disabled=demoMissing;
  if(demoMissing)message(t("Ouvrez le calendrier et activez la démo avec triche avant d'entrer dans l'administration.","Enable demo mode with triche in the calendar before opening administration."),true);
 }
 function setWords(){
@@ -47,15 +50,31 @@ function setWords(){
    "24 days, each with a photo gallery and a daily science surprise. All changes are saved to Cloudflare R2.");
  $("admin-save").textContent=t("Enregistrer les changements","Save changes");
  $("admin-status").textContent=t("Vérifier les fichiers","Check files");
+ $("admin-explore").textContent=t("⛶ Galerie plein écran","⛶ Fullscreen gallery");
+ $("admin-explore-library").textContent=t("⛶ Ouvrir en grand","⛶ Expand");
+ $("admin-reset-all").textContent="Reset all";
+ $("admin-explorer-title").textContent=t("Explorer la médiathèque","Explore media library");
+ $("admin-explorer-search").placeholder=t("Rechercher les photos, légendes, numéros…","Search photos, captions, IDs…");
+ $("admin-explorer-help").textContent=t("Sélectionne un média pour l'agrandir, l'affecter ou le supprimer.","Select media to preview, assign, or delete.");
+ $("admin-lightbox-prev").textContent=t("‹ Précédent","‹ Previous");
+ $("admin-lightbox-next").textContent=t("Suivant ›","Next ›");
+ $("admin-lightbox-add").textContent=t("+ Affecter au jour","+ Assign to day");
+ $("admin-lightbox-delete").textContent=t("Supprimer définitivement","Delete permanently");
+ for(const id of ["admin-library-filter","admin-explorer-filter"]){
+   const opts=$(id).options;
+   for(const [i,fr,en] of [[0,"Tous les médias","All media"],[1,"Photographies","Photos"],[2,"Vidéos","Videos"],[3,"Non affectés","Unassigned"]])opts[i].textContent=t(fr,en);
+ }
+ $("admin-translate").textContent=t("Traduire FR → EN","Translate FR → EN");
  $("admin-days-heading").textContent=t("Les 24 journées","All 24 days");
- $("admin-days-hint").textContent=t("Chaque journée doit contenir au moins une photo ou vidéo et un bonus scientifique.","Each day must contain at least one photo or video and a science bonus.");
+ $("admin-days-hint").textContent=t("Les cases peuvent rester vides pendant la préparation. Reset all conserve les fichiers R2.","Days may remain empty while editing. Reset all preserves R2 media.");
  $("admin-selected-heading").textContent=t("Photos de cette journée","Photos for this day");
  $("admin-media-help").textContent=t("Utilisez les flèches pour modifier l'ordre.","Use arrows to reorder photos.");
  $("admin-bonus-heading").textContent=t("Surprise du jour","Daily science bonus");
  $("admin-bonus-kind-label").textContent=t("Type de surprise","Bonus type");
- $("admin-bonus-type").options[0].textContent=t("Surprise scientifique automatique","Automatic science surprise");
- $("admin-bonus-type").options[1].textContent=t("Petite information personnalisée","Custom science fact");
- $("admin-bonus-type").options[2].textContent=t("Quiz personnalisé","Custom quiz");
+ $("admin-bonus-type").options[0].textContent=t("Aucune surprise","No bonus");
+ $("admin-bonus-type").options[1].textContent=t("Surprise scientifique automatique","Automatic science surprise");
+ $("admin-bonus-type").options[2].textContent=t("Petite information personnalisée","Custom science fact");
+ $("admin-bonus-type").options[3].textContent=t("Quiz personnalisé","Custom quiz");
  $("admin-library-heading").textContent=t("Médiathèque","Media library");
  $("admin-library-hint").textContent=t("Appuyez sur une photo pour l'affecter au jour sélectionné. Un média peut figurer dans plusieurs jours.","Tap a photo to assign it to the selected day. A media item may appear on multiple days.");
  $("admin-upload-label").textContent=t("Ajouter des photos ou vidéos","Add photos or videos");
@@ -140,12 +159,136 @@ function renderSelected(){
    card.append(captions);grid.append(card);
  });
 }
+function assignedDays(id){return manifest.days.filter(d=>d.media.includes(id)).map(d=>d.day);}
+function filteredMedia(term="",filter="all"){
+ const needle=term.trim().toLowerCase();
+ return manifest.mediaLibrary.filter(m=>{
+   const description=[m.id,m.original,m.filename,m.caption?.fr,m.caption?.en].join(" ").toLowerCase();
+   return (!needle||description.includes(needle))&&
+     (filter==="all"||(filter==="unassigned"?assignedDays(m.id).length===0:m.type===filter));
+ });
+}
+function fullPreview(item){
+ const node=mediaThumb(item);node.className="admin-full-media";
+ if(item.type==="video"){node.controls=true;node.preload="metadata";node.muted=false;}
+ else node.loading="eager";
+ return node;
+}
+function openExplorer(){
+ if(!manifest)return;
+ writeForm();
+ renderExplorer();
+ $("admin-explorer").showModal();
+}
+function renderExplorer(){
+ if(!manifest)return;
+ const items=filteredMedia($("admin-explorer-search").value,$("admin-explorer-filter").value);
+ explorerItems=items.map(m=>m.id);
+ $("admin-explorer-counter").textContent=items.length+" / "+manifest.mediaLibrary.length+" "+t("médias","media");
+ const grid=$("admin-explorer-grid");grid.replaceChildren();
+ for(const item of items){
+   const card=el("button","admin-explorer-card");card.type="button";
+   const photo=mediaThumb(item);photo.className="admin-explorer-thumb";
+   card.append(photo,el("strong","",item.original||item.filename||item.id),
+     el("small","",item.id+" · "+(assignedDays(item.id).length?
+       t("Jours ","Days ")+assignedDays(item.id).join(", "):t("Non affecté","Unassigned"))));
+   card.onclick=()=>openLightbox(item.id);grid.append(card);
+ }
+ if(!items.length)grid.append(el("p","admin-empty",t("Aucun résultat.","No results.")));
+}
+function refreshLightbox(id){
+ const item=mediaById(id);if(!item)return;
+ activeMediaId=id;
+ $("admin-lightbox-stage").replaceChildren(fullPreview(item));
+ $("admin-lightbox-name").textContent=item.original||item.filename||id;
+ $("admin-lightbox-usage").textContent=id+" · "+(assignedDays(id).length?
+   t("Jours ","Days ")+assignedDays(id).join(", "):t("Non affecté","Unassigned"));
+ $("admin-lightbox-add").disabled=current().media.includes(id);
+ $("admin-lightbox-add").textContent=current().media.includes(id)?
+   t("Déjà affecté","Already assigned"):t("+ Affecter au jour ","+ Assign to day ")+selectedDay;
+}
+function openLightbox(id){
+ refreshLightbox(id);
+ if(!$("admin-lightbox").open)$("admin-lightbox").showModal();
+}
+function stepLightbox(delta){
+ const list=explorerItems.length?explorerItems:manifest.mediaLibrary.map(m=>m.id);
+ const pos=list.indexOf(activeMediaId);
+ if(pos>=0&&list.length)refreshLightbox(list[(pos+delta+list.length)%list.length]);
+}
+async function deleteMedia(id){
+ const item=mediaById(id);if(!item||busy)return;
+ if(dirty){message(t("Enregistre les changements avant de supprimer un média.","Save pending changes before deleting media."),true);return;}
+ const usage=assignedDays(id);
+ const title=item.original||item.filename||id;
+ if(!window.confirm(t("Supprimer définitivement « "+title+" » de R2 et de tous les jours"+(usage.length?" ("+usage.join(", ")+")":"")+" ?",
+ "Permanently delete “"+title+"” from R2 and all days"+(usage.length?" ("+usage.join(", ")+")":"")+"?")))return;
+ const typed=window.prompt(t("Confirme en saisissant ","Confirm by typing ")+id);
+ if(typed!==id)return;
+ busy=true;
+ try{
+   const result=await api("/api/admin/media/"+encodeURIComponent(id),{
+     method:"DELETE",headers:{"Content-Type":"application/json"},body:JSON.stringify({confirm:id})
+   });
+   manifest=(await api("/api/admin/calendar")).manifest;
+   if($("admin-lightbox").open)$("admin-lightbox").close();
+   renderAll();renderExplorer();
+   message(result.deletedFromStorage?t("Média supprimé de R2 et des journées.","Media deleted from R2 and days."):
+     result.warning,!result.deletedFromStorage);
+ }catch(e){message(e.message,true);window.alert(e.message);}
+ finally{busy=false;}
+}
+async function resetAll(){
+ if(!manifest||busy)return;
+ if(!window.confirm(t("Réinitialiser les 24 jours : retirer toutes les photos affectées, titres, descriptions et quiz ? Les médias seront conservés dans R2.",
+   "Reset all 24 days: clear assigned media, titles, descriptions and quizzes? R2 media will remain.")))return;
+ const typed=window.prompt(t("Saisis RESET ALL 24 pour confirmer :","Type RESET ALL 24 to confirm:"));
+ if(typed!=="RESET ALL 24")return;
+ busy=true;$("admin-reset-all").disabled=true;
+ try{
+   const result=await api("/api/admin/reset-all",{
+     method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({confirm:"RESET ALL 24"})
+   });
+   manifest=(await api("/api/admin/calendar")).manifest;
+   dirty=false;$("admin-save").classList.remove("has-changes");
+   renderAll();renderExplorer();
+   message(t("Les 24 journées sont vides ; "+result.mediaPreserved+" médias restent dans R2.",
+   "All 24 days are empty; "+result.mediaPreserved+" media files remain in R2."));
+ }catch(e){message(e.message,true);}finally{busy=false;$("admin-reset-all").disabled=false;}
+}
+async function translateCurrent(){
+ if(!manifest||busy)return;
+ writeForm();
+ const day=current(),bonus=day.bonus||{type:"none"};
+ const fields=[["title",day.title],["description",day.description]];
+ if(bonus.type==="info")fields.push(["bonusTitle",bonus.title],["bonusBody",bonus.body]);
+ if(bonus.type==="quiz"){
+   fields.push(["question",bonus.question],["explanation",bonus.explanation]);
+   bonus.options.fr.forEach((v,i)=>fields.push(["option"+i,{fr:v,en:bonus.options.en[i]||""}]));
+ }
+ const inputs=fields.filter(([,v])=>v?.fr?.trim()).map(([,v])=>v.fr);
+ if(!inputs.length)return;
+ busy=true;$("admin-translate").disabled=true;
+ try{
+   const output=await api("/api/admin/translate",{
+     method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({texts:inputs})
+   });
+   let i=0;
+   for(const [key,value] of fields){
+     if(!value?.fr?.trim())continue;
+     const en=output.translations[i++];
+     if(key.startsWith("option"))bonus.options.en[Number(key.slice(6))]=en;
+     else value.en=en;
+   }
+   markDirty();renderAll();
+   message(t("Traduction anglaise générée. Vérifie-la puis enregistre.","English translation generated. Review and save."));
+ }catch(e){message(e.message,true);}finally{busy=false;$("admin-translate").disabled=false;}
+}
 function renderLibrary(){
  const grid=$("admin-library-grid"),term=$("admin-library-search").value.trim().toLowerCase();
+ const filter=$("admin-library-filter").value;
  grid.replaceChildren();
- const entries=manifest.mediaLibrary.filter(m=>
-   (m.original||"").toLowerCase().includes(term)||m.id.toLowerCase().includes(term)||
-   m.filename.toLowerCase().includes(term));
+ const entries=filteredMedia(term,filter);
  $("admin-library-total").textContent=manifest.mediaLibrary.length+t(" médias"," media");
  for(const item of entries){
    const assigned=current().media.includes(item.id);
@@ -161,6 +304,7 @@ function renderLibrary(){
      else list.push(item.id);
      markDirty();renderAll();
    };
+   card.addEventListener("contextmenu",e=>{e.preventDefault();openLightbox(item.id);});
    grid.append(card);
  }
 }
@@ -194,7 +338,7 @@ function writeForm(){
  day.title={fr:control.titleFr.value,en:control.titleEn.value};
  day.description={fr:control.descFr.value,en:control.descEn.value};
  const type=control.bonus.value;
- if(type==="surprise")day.bonus={type};
+ if(type==="surprise"||type==="none")day.bonus={type};
  if(type==="info")day.bonus={type,title:{fr:control.infoTitleFr.value,en:control.infoTitleEn.value},
     body:{fr:control.infoBodyFr.value,en:control.infoBodyEn.value}};
  if(type==="quiz")day.bonus={type,question:{fr:control.questionFr.value,en:control.questionEn.value},
@@ -261,6 +405,23 @@ async function status(){
      (result.missing.length?t(" Manquants : "," Missing: ")+result.missing.join(", "):""));
  }catch(e){message(e.message,true)}
 }
+$("admin-explore").onclick=openExplorer;
+$("admin-explore-library").onclick=openExplorer;
+$("admin-explorer-close").onclick=()=>$("admin-explorer").close();
+$("admin-lightbox-close").onclick=()=>$("admin-lightbox").close();
+$("admin-lightbox-prev").onclick=()=>stepLightbox(-1);
+$("admin-lightbox-next").onclick=()=>stepLightbox(1);
+$("admin-lightbox-add").onclick=()=>{
+ const id=activeMediaId;if(!mediaById(id))return;
+ writeForm();if(!current().media.includes(id)){current().media.push(id);markDirty();renderAll();renderExplorer();}
+ refreshLightbox(id);
+};
+$("admin-lightbox-delete").onclick=()=>deleteMedia(activeMediaId);
+$("admin-reset-all").onclick=resetAll;
+$("admin-translate").onclick=translateCurrent;
+$("admin-explorer-search").addEventListener("input",renderExplorer);
+$("admin-explorer-filter").addEventListener("change",renderExplorer);
+$("admin-library-filter").addEventListener("change",renderLibrary);
 $("admin-save").onclick=save;
 $("admin-status").onclick=status;
 $("admin-library-search").addEventListener("input",()=>manifest&&renderLibrary());
