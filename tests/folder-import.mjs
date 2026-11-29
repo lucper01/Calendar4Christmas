@@ -49,4 +49,13 @@ const bad=await parseFolderFiles([
  {...sample("big.jpg","Root/Jour2/big.jpg"),size:30*1024*1024}
 ]);
 assert.ok(bad.errors.some(e=>e.includes("24 Mio")));
+const longDescription="Première ligne.\n"+"A".repeat(6500)+"\n\nDernier paragraphe.";
+const longPlan=await parseFolderFiles([{
+ name:"infos.txt",webkitRelativePath:"Calendar/Jour14/infos.txt",
+ type:"text/plain",size:longDescription.length,
+ text:async()=>("Titre_FR=Souvenirs\nDescription_FR="+longDescription)
+}]);
+assert.equal(longPlan.errors.length,0,"Descriptions over 3000 characters must be supported");
+assert.equal(longPlan.days[0].description.length,longDescription.length);
+assert.ok(longPlan.days[0].description.includes("\n\n"),"Blank lines preserved");
 console.log("PASS: Jour1..Jour24 folder detection, editable TXT parsing, file grouping, size and duplicate checks");

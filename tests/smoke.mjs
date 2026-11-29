@@ -74,6 +74,8 @@ assert.equal(album.bonus.type,"surprise");
 assert.equal((await call("/api/media/"+album.media[0].id,{headers:token})).status,200);
 assert.equal((await json("/api/admin/calendar","PUT",{},token)).status,400);
 const updated=admin.manifest;
+const longStory="Premier paragraphe.\n\n"+"A".repeat(120000)+"\nDernière ligne.";
+updated.days[0].description={fr:longStory,en:longStory};
 updated.days[0].bonus={type:"quiz",
  question:{fr:"La bonne réponse ?",en:"Correct answer?"},
  options:{fr:["Oui","Non"],en:["Yes","No"]},
@@ -83,6 +85,8 @@ updated.days[1].bonus={type:"info",title:{fr:"La science",en:"Science"},
 assert.equal((await json("/api/admin/calendar","PUT",updated,token)).status,200);
 const changed=await (await call("/api/day/1",{headers:token})).json();
 assert.equal(changed.bonus.type,"quiz");
+assert.equal(changed.description.fr,longStory);
+assert.ok(changed.description.fr.includes("\n\n"));
 const first=await (await call("/api/admin/calendar",{headers:token})).json();
 assert.equal(first.manifest.days[1].bonus.type,"info");
 const image=Uint8Array.from([255,216,255,217]);
