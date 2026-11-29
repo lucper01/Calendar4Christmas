@@ -80,6 +80,7 @@
     area.append(label);
     const isDefault=!currentAlbum?.bonus||currentAlbum.bonus.type==="surprise";
     const bonus=isDefault?scienceBonus(day):currentAlbum.bonus;
+    if(bonus.type==="none")return make("div","daily-bonus-empty","");
     if(bonus.type==="quiz"){
       const question=localized(bonus.question)||bonus.body||bonus.title||t("quiz");
       area.append(make("h3","daily-bonus-heading",question));
