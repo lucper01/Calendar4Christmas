@@ -19,10 +19,10 @@ const entries=new Map([["calendar.json",original],...images]);
 const MEDIA={
  get:async(key)=>{if(!entries.has(key))return null;
   const content=entries.get(key);
-  if(key==="calendar.json")return {json:async()=>structuredClone(content)};
+  if(key==="calendar.json"||key.startsWith("leaderboard/players/"))return {json:async()=>structuredClone(content),etag:"test-etag"};
   return {body:new Blob([content]).stream(),size:content.byteLength,httpEtag:'"test"',
    writeHttpMetadata:headers=>headers.set("Content-Type","image/jpeg")};},
- put:async(key,value)=>{entries.set(key,typeof value==="string"?JSON.parse(value):new Uint8Array(value));},
+ put:async(key,value)=>{entries.set(key,typeof value==="string"?JSON.parse(value):new Uint8Array(value));return {etag:"test-etag"};},
  head:async(key)=>entries.has(key)?{key}:null,
  delete:async(keys)=>{for(const key of Array.isArray(keys)?keys:[keys])entries.delete(key)},
  list:async({prefix="",limit=500}={})=>({
