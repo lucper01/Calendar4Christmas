@@ -12,6 +12,5 @@
   "r2_buckets": [
     { "binding": "MEDIA", "bucket_name": "calendar4christmas-private" }
   ],
-  "ai": { "binding": "AI" },
   "observability": { "enabled": true }
 }
