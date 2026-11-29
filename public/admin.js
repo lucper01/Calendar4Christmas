@@ -483,9 +483,24 @@ async function translatePending(){
    const lines=candidate.fr.split("\n");
    const positions=lines.map(line=>{
      if(!line.trim())return null;
-     const index=units.length;
-     units.push({text:line.trim(),translation:""});
-     return index;
+     // Workers AI translates bounded fragments. A description may contain
+     // paragraphs much longer than one API translation request.
+     const indices=[];
+     let pending=line.trim();
+     while(pending.length){
+       let take=Math.min(1800,pending.length);
+       if(take<pending.length){
+         const boundary=pending.lastIndexOf(" ",take);
+         if(boundary>=take/2)take=boundary+1;
+       }
+       const part=pending.slice(0,take).trim();
+       if(part){
+         indices.push(units.length);
+         units.push({text:part,translation:""});
+       }
+       pending=pending.slice(take);
+     }
+     return indices;
    });
    return {candidate,positions};
  });
@@ -502,7 +517,7 @@ async function translatePending(){
    chunk.forEach((unit,j)=>{unit.translation=out.translations[j];});
  }
  for(const {candidate,positions} of layouts){
-   const en=positions.map(i=>i===null?"":units[i].translation).join("\n");
+   const en=positions.map(indices=>indices===null?"":indices.map(i=>units[i].translation).join(" ")).join("\n");
    if(typeof candidate.set==="function")candidate.set(en);
    else candidate.en=en;
  }
