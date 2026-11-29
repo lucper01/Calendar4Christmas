@@ -18,6 +18,7 @@
   const state = readState();
   let demo = false;
   const previewPicks = {};
+  const previewOpened = new Set(); // session-only visual state, never persisted
   let activeDay = null;
   let toastTimer = null;
   let audio = null;
@@ -145,7 +146,7 @@
   function makeDoor(day) {
     const today = parisDate();
     const unlocked = eligible(day);
-    const opened = state.opened.includes(day);
+    const opened = state.opened.includes(day) || (demo && previewOpened.has(day));
     const preview = demo && !officiallyUnlocked(day, today);
     const current = officiallyUnlocked(day, today) && today.year === YEAR && today.month === 12 && today.day === day;
     const el = document.createElement("button");
@@ -249,12 +250,15 @@
 
   function openDoor(day) {
     activeDay = day;
-    const wasOpened = state.opened.includes(day);
+    const wasOpened = state.opened.includes(day) || (demo && previewOpened.has(day));
     const album = window.C4C_SECURE?.getDay(day);
     const isAlbum = album?.type==="album";
     const item = isAlbum ? null : draw(day);
     // Demo allows verifying all media without marking future doors officially opened.
-    if (officiallyUnlocked(day) && !wasOpened) {
+    if (demo) {
+      // Visually open every tested door without changing official progression.
+      previewOpened.add(day);
+    } else if (officiallyUnlocked(day) && !wasOpened) {
       state.opened.push(day);
       state.opened.sort((a,b) => a-b);
       persist();
@@ -429,7 +433,10 @@
   $("surprise-dialog").addEventListener("close", () => { activeDay = null; });
   window.addEventListener("c4c:calendar", ()=>{
     const nextDemo=window.C4C_SECURE?.demo===true;
-    if(demo && !nextDemo) Object.keys(previewPicks).forEach(key=>delete previewPicks[key]);
+    if(demo && !nextDemo) {
+      Object.keys(previewPicks).forEach(key=>delete previewPicks[key]);
+      previewOpened.clear(); // Exit demo restores official door appearance.
+    }
     demo=nextDemo;
     updateDemoButton();
     renderGrid();
