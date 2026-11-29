@@ -165,3 +165,8 @@
 .admin-import-actions button:disabled{opacity:.4;cursor:not-allowed}
 @media(max-width:800px){.admin-import-preview{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:540px){.admin-import-dialog{width:100vw;height:100dvh;border-radius:0}.admin-import-head{padding:17px 14px}.admin-import-head h2{font-size:27px}.admin-import-content{padding:14px}.admin-import-preview{grid-template-columns:1fr;max-height:36vh}.admin-import-actions{position:sticky;bottom:-15px;background:#102e29;z-index:2;padding:15px 0}.admin-import-actions button{flex:1;min-width:120px}.admin-import-step h3{font-size:19px}}
+
+/* Preview photographs from the chosen local folder before any upload. */
+.admin-import-thumbnails{display:flex;gap:5px;overflow:hidden;margin:9px 0}
+.admin-import-thumb{display:block;width:calc((100% - 15px)/4);height:54px;object-fit:cover;border-radius:6px;border:1px solid rgba(248,213,151,.5);background:#11231d}
+@media(max-width:540px){.admin-import-thumb{height:65px}}
