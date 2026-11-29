@@ -66,6 +66,7 @@
     feedback.textContent = "";
     field.value = "";
     document.getElementById("calendar-grid")?.setAttribute("aria-live", "off");
+    window.dispatchEvent(new Event("c4c:unlocked"));
   }
 
   function relock() {
