@@ -3,6 +3,7 @@
   const KEY = "calendar4christmas-language-v1";
   const translations = {
     fr: {
+      quiz_unavailable:"La question scientifique ne s'est pas chargée. Recharge la page pour réessayer.",
       gate_edition:"ÉDITION 2026 · INVITATION PRIVILÉGIÉE", gate_title:"La magie est", gate_title_em:"sous clé.",
       gate_intro:"Un petit secret avant les grandes découvertes. Entre le code transmis par l'organisateur pour accéder au calendrier de l'Avent du laboratoire.",
       access_label:"TON CODE D'ACCÈS", access_placeholder:"Code d'invitation", reveal:"Afficher", conceal:"Masquer",
@@ -55,7 +56,8 @@
       admin_link:"Espace administration", lang_label:"Langue / Language"
     },
     en: {
-      gate_edition:"CHRISTMAS 2026 · YOUR INVITATION", gate_title:"A little The magic of Christmas", gate_title_em:"is waiting inside.",
+      quiz_unavailable:"The science question could not be loaded. Refresh the page and try again.",
+      gate_edition:"CHRISTMAS 2026 · YOUR INVITATION", gate_title:"The magic of Christmas", gate_title_em:"is waiting inside.",
       gate_intro:"There's something special behind these doors. Enter the invitation code to explore the CSGA Advent calendar.",
       access_label:"YOUR ACCESS CODE", access_placeholder:"Invitation code", reveal:"Show", conceal:"Hide",
       enter:"Open the calendar", gate_foot:"24 days. 24 doors. Plenty of discoveries.",
