@@ -43,15 +43,17 @@
 
   function parisDate(now = new Date()) {
     const parts = new Intl.DateTimeFormat("en-GB", {
-      timeZone: TIME_ZONE, year:"numeric", month:"2-digit", day:"2-digit"
+      timeZone: TIME_ZONE, year:"numeric", month:"2-digit", day:"2-digit",
+      hour:"2-digit",minute:"2-digit",hourCycle:"h23"
     }).formatToParts(now);
     const part = key => Number(parts.find(p => p.type === key).value);
-    return {year:part("year"),month:part("month"),day:part("day")};
+    return {year:part("year"),month:part("month"),day:part("day"),hour:part("hour"),minute:part("minute")};
   }
 
   function officiallyUnlocked(day, now = parisDate()) {
     if (now.year > YEAR) return true;
-    return now.year === YEAR && now.month === 12 && now.day >= day;
+    return now.year===YEAR && now.month===12 &&
+      (now.day>day || (now.day===day && now.hour>=9));
   }
 
   function eligible(day) { return demo || officiallyUnlocked(day); }
@@ -108,10 +110,13 @@
   function updateCountdown(today = parisDate()) {
     let target, label;
     if (today.year < YEAR || (today.year === YEAR && today.month < 12)) {
-      target = new Date("2026-11-30T23:00:00Z");
+      target = new Date("2026-12-01T08:00:00Z");
       label = t("countdown_first");
-    } else if (today.year === YEAR && today.month === 12 && today.day < 24) {
-      target = new Date(Date.UTC(YEAR, 11, today.day, 23, 0, 0));
+    } else if (today.year === YEAR && today.month === 12 &&
+      (today.day < 24 || (today.day===24 && today.hour<9))) {
+      // December is CET in Paris, so 09:00 local is 08:00 UTC.
+      const nextDay=today.hour<9?today.day:today.day+1;
+      target = new Date(Date.UTC(YEAR, 11, nextDay, 8, 0, 0));
       label = t("countdown_next");
     } else {
       $("countdown").textContent = "24 / 24";
