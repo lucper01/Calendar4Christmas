@@ -241,22 +241,39 @@ async function deleteMedia(id){
 }
 async function resetAll(){
  if(!manifest||busy)return;
- if(!window.confirm(t("Réinitialiser les 24 jours : retirer toutes les photos affectées, titres, descriptions et quiz ? Les médias seront conservés dans R2.",
-   "Reset all 24 days: clear assigned media, titles, descriptions and quizzes? R2 media will remain.")))return;
- const typed=window.prompt(t("Saisis RESET ALL 24 pour confirmer :","Type RESET ALL 24 to confirm:"));
- if(typed!=="RESET ALL 24")return;
+ const warning=t(
+  "ATTENTION : Reset all supprimera définitivement toutes les photos et vidéos de R2, la médiathèque et les contenus des 24 jours. Cette opération est irréversible. Continuer ?",
+  "WARNING: Reset all will permanently delete every photo and video in R2, the media library and the content of all 24 days. This cannot be undone. Continue?"
+ );
+ if(!window.confirm(warning))return;
+ const phrase="SUPPRIMER TOUT";
+ const typed=window.prompt(t(
+  "Dernière confirmation : saisis SUPPRIMER TOUT pour effacer définitivement la galerie et les 24 jours.",
+  "Final confirmation: type SUPPRIMER TOUT to permanently erase the gallery and all 24 days."
+ ));
+ if(typed!==phrase)return;
  busy=true;$("admin-reset-all").disabled=true;
  try{
-   const result=await api("/api/admin/reset-all",{
-     method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({confirm:"RESET ALL 24"})
+   const response=await api("/api/admin/reset-all",{
+     method:"POST",headers:{"Content-Type":"application/json"},
+     body:JSON.stringify({confirm:phrase,deleteMedia:true})
    });
    manifest=(await api("/api/admin/calendar")).manifest;
    savedManifest=structuredClone(manifest);
    dirty=false;$("admin-save").classList.remove("has-changes");
+   $("admin-library-search").value="";
+   $("admin-explorer-search").value="";
+   if($("admin-lightbox").open)$("admin-lightbox").close();
    renderAll();renderExplorer();
-   message(t("Les 24 journées sont vides ; "+result.mediaPreserved+" médias restent dans R2.",
-   "All 24 days are empty; "+result.mediaPreserved+" media files remain in R2."));
- }catch(e){message(e.message,true);}finally{busy=false;$("admin-reset-all").disabled=false;}
+   if(response.cleanupIncomplete){
+     message(response.error||t("Des fichiers R2 n'ont pas pu être supprimés. Relance Reset all.","Some R2 files could not be removed. Run Reset all again."),true);
+   }else{
+     message(t("Reset all terminé : les 24 jours et la galerie R2 sont vides. "+response.deletedFromStorage+" fichiers supprimés.",
+       "Reset all completed: all 24 days and the R2 gallery are empty. "+response.deletedFromStorage+" files deleted."));
+   }
+ }catch(e){message(t("Reset all a échoué : ","Reset all failed: ")+e.message,true);
+   window.alert(t("La remise à zéro n'a pas pu être confirmée. ","Reset could not be confirmed. ")+e.message);
+ }finally{busy=false;$("admin-reset-all").disabled=false;}
 }
 async function translateCurrent(){
  if(!manifest||busy)return;
