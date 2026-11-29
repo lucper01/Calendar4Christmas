@@ -259,6 +259,40 @@ async function adminApi(request,env,path,method,calendar){
     });
     return send({ok:true,media:item,count:updated.mediaLibrary.length});
   }
+  const deleteMatch=/^\\/api\\/admin\\/media\\/(m\\d{3})$/.exec(path);
+  if(deleteMatch && method==="DELETE"){
+    if(!originOk(request))return error(403,"Origine non autorisée.");
+    if(!calendar)return error(404,"Manifeste manquant.");
+    const id=deleteMatch[1];
+    const item=calendar.mediaLibrary.find(m=>m.id===id);
+    if(!item)return error(404,"Média absent de la médiathèque.");
+    const body=await readJson(request,512);
+    if(!body || body.confirm!==id)return error(400,"Confirmation explicite requise.");
+    const affected=calendar.days.filter(d=>d.media.includes(id)).map(d=>d.day);
+    const sole=calendar.days.filter(d=>d.media.length===1&&d.media.includes(id)).map(d=>d.day);
+    if(sole.length)return send({ok:false,error:"Cette photo est la seule du jour : remplace-la avant de la supprimer.",days:sole},409);
+    const revised={
+      ...calendar,
+      mediaLibrary:calendar.mediaLibrary.filter(m=>m.id!==id),
+      days:calendar.days.map(d=>({...d,media:d.media.filter(x=>x!==id)}))
+    };
+    const invalid=validateManifest(revised);
+    if(invalid)return error(409,invalid);
+    // Remove the reference first. If physical deletion fails, the R2 object is
+    // orphaned but no user-facing calendar points at a broken file.
+    await env.MEDIA.put(MANIFEST,JSON.stringify(revised),{
+      httpMetadata:{contentType:"application/json"}
+    });
+    const extension=item.filename.slice(item.filename.lastIndexOf(".")).toLowerCase();
+    try{
+      await env.MEDIA.delete(MEDIA_PREFIX+id+extension);
+    }catch(err){
+      console.error("Calendar4Christmas: orphaned R2 object after manifest deletion",id,String(err));
+      return send({ok:true,id,affected,deletedFromCalendar:true,
+        deletedFromStorage:false,warning:"Fichier retiré du calendrier, mais suppression physique R2 à vérifier."});
+    }
+    return send({ok:true,id,affected,deletedFromCalendar:true,deletedFromStorage:true});
+  }
   if(path==="/api/admin/status" && method==="GET"){
     if(!calendar)return error(404,"Manifeste manquant.");
     const present=await Promise.all(calendar.mediaLibrary.map(async m=>{
