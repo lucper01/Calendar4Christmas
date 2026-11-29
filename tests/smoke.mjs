@@ -38,6 +38,12 @@ async function call(path,options={}){
 const json=async(path,method,body,headers={})=>call(path,{method,
  headers:{"Content-Type":"application/json",...headers},
  body:JSON.stringify(body)});
+// The import parser must be served by the Cloudflare Worker allowlist.
+// Previously /admin.html loaded but /import-folders.js returned 404.
+const importScript=await call("/import-folders.js?v=16");
+assert.equal(importScript.status,200,"Folder parser must be a publicly served static asset");
+assert.equal((await call("/admin.js?v=16")).status,200);
+assert.equal((await call("/nonexistent-test-script.js")).status,404);
 const health=await (await call("/api/health")).json();
 assert.equal(health.storageReady,true);
 const regular=await (await call("/api/calendar")).json();

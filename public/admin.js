@@ -593,7 +593,14 @@ async function previewDayFolders(files){
  $("admin-import-start").disabled=true;
  folderProgress(t("Analyse des dossiers en cours…","Inspecting folder contents…"));
  try{
-   pendingImportPlan=await window.C4C_FOLDER_IMPORT.parseFolderFiles(files);
+   const parser=window.C4C_FOLDER_IMPORT;
+   if(!parser||typeof parser.parseFolderFiles!=="function"){
+     throw new Error(t(
+       "Le module d'importation n'a pas été chargé. Recharge la page (Ctrl + F5). Si le problème persiste, le Worker Cloudflare doit être redéployé.",
+       "The folder import module did not load. Refresh the page (Ctrl + F5). If this persists, the Cloudflare Worker must be redeployed."
+     ));
+   }
+   pendingImportPlan=await parser.parseFolderFiles(files);
    folderProgress(pendingImportPlan.errors.length?
      t("Certains fichiers doivent être corrigés avant l'importation.","Some files need fixing before import."):
      t("Aperçu prêt. Vérifie les journées ci-dessous.","Preview ready. Review days below."),
