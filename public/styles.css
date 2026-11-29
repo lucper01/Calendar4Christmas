@@ -309,3 +309,33 @@ body.calendar-only-layout.visitor-calendar.admin-entry-enabled #preview-toggle{
 .door-open-handle{position:absolute;right:11%;top:54%;height:8px;width:8px;border-radius:50%;background:#ffe7ac;box-shadow:0 0 0 2px #624631,0 2px 4px #0006}
 @media(max-width:540px){.door-open-number{font-size:clamp(23px,8vw,39px)}.door-open-handle{height:5px;width:5px}}
 @media(prefers-reduced-motion:reduce){.door-open-panel{transition:none}}
+
+/* Christmas onboarding and post-season podium */
+.calendar-mini-action{border:1px solid rgba(244,206,144,.4);border-radius:50%;width:33px;height:33px;background:#245344;color:#fff0cf;display:inline-grid;place-items:center;font-weight:700;cursor:pointer}
+.calendar-mini-action:hover,.calendar-mini-action:focus-visible{background:#a6414e;outline:2px solid #ecd09a;outline-offset:2px}
+.welcome-dialog,.podium-dialog{width:min(95vw,640px);max-width:none;max-height:94dvh;overflow-y:auto;border:1px solid #efcd91;border-radius:23px;padding:0;background:linear-gradient(150deg,#1c4b3b,#102921 72%);color:#fff2d5;box-shadow:0 22px 90px #0009}
+.welcome-dialog::backdrop,.podium-dialog::backdrop{background:#061711d9;backdrop-filter:blur(7px)}
+.welcome-shell,.podium-shell{position:relative;padding:clamp(20px,5vw,42px)}
+.welcome-close{position:absolute;right:15px;top:12px;width:40px;height:40px;border-radius:50%;border:1px solid #ddc18d;background:#244d3c;color:#fff6de;font-size:25px;cursor:pointer}
+.welcome-kicker{display:block;font-size:10px;font-weight:800;letter-spacing:.22em;color:#eecb8c;text-align:center}
+.welcome-symbol,.podium-graphic{text-align:center;font-size:46px;margin:12px 0}
+.welcome-shell h2,.podium-shell h2{text-align:center;font:600 clamp(27px,5vw,41px)/1.15 var(--display);color:#f5d79a;margin:10px 0}
+#welcome-intro{text-align:center;color:#d6e2d8;font-size:14px}
+.welcome-steps{display:grid;gap:12px;margin:26px 0}
+.welcome-step{display:flex;align-items:flex-start;gap:16px;border:1px solid #dfc38b50;border-radius:12px;padding:15px;background:#fff5da0d}
+.welcome-step-icon{font-size:25px;flex:0 0 34px}
+.welcome-step h3{font:600 17px var(--display);margin:0 0 4px}
+.welcome-step p{font-size:12px;line-height:1.7;color:#dae3d9;margin:0}
+.welcome-nickname-label{display:block;font-size:13px;font-weight:700;margin:12px 0}
+#welcome-nickname{width:100%;min-height:48px;border:1px solid #ebc990;border-radius:9px;background:#fdf9ea;color:#19392d;font:500 15px var(--body);padding:9px 13px}
+.welcome-error{min-height:18px;color:#ffc3aa;font-size:12px}
+.welcome-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:14px}
+.welcome-actions>button{flex:1;min-height:47px}
+.welcome-score{text-align:center;color:#ffe1a5;font-size:12px}
+.podium-content{display:grid;gap:12px;margin-top:23px}
+.podium-player{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#f8dfaf19;border:1px solid #f5d19a55;border-radius:13px;padding:17px}
+.podium-rank{font-size:28px}
+.podium-player strong{flex:1;overflow-wrap:anywhere}
+.podium-player>span:last-child{font-weight:700;color:#ffe1a3}
+.podium-countdown{line-height:1.8;text-align:center;color:#e5e7d8}
+@media(max-width:520px){.welcome-dialog,.podium-dialog{width:100vw;height:100dvh;max-height:none;border-radius:0;border:0}.welcome-shell,.podium-shell{padding:52px 19px 28px}.welcome-actions{flex-direction:column}.calendar-mini-action{width:30px;height:30px;font-size:12px}}
