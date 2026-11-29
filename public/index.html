@@ -13,16 +13,16 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Fraunces:opsz,wght,SOFT,WONK@9..144,500,0,1;9..144,600,0,1;9..144,700,0,1&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./styles.css?v=14">
+  <link rel="stylesheet" href="./styles.css?v=15">
   <script defer src="./i18n.js?v=14"></script>
   <script defer src="./access.js?v=7"></script>
   <script defer src="./surprises.js?v=7"></script>
   <script defer src="./surprises.en.js?v=7"></script>
   <script defer src="./secure-client.js?v=14"></script>
-  <script defer src="./app.js?v=14"></script>
+  <script defer src="./app.js?v=15"></script>
   <title>Noël au CSGA | Calendar4Christmas 2026</title>
 </head>
-<body class="access-locked">
+<body class="access-locked calendar-only-layout">
   <div class="snowfall" aria-hidden="true"></div>
   <div class="lights" aria-hidden="true">
     <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
@@ -53,7 +53,7 @@
 
   <div class="site-shell">
     <header class="site-header">
-      <a class="brand" href="#accueil" aria-label="Calendar4Christmas, accueil">
+      <a class="brand" href="#calendrier" aria-label="Noël au CSGA, calendrier">
         <span class="brand-mark" aria-hidden="true">
           <svg viewBox="0 0 64 64" fill="none"><path d="M23 8h18M27 8v19L13 49c-3 5 0 8 6 8h26c6 0 9-3 6-8L37 27V8" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="m18 43 28 0 7 10-4 5H16l-4-5 6-10Z" fill="#e5b86d"/><path d="m30 17 4-7 4 7-4 1-4-1Z" fill="#f9e8ba"/><circle cx="26" cy="48" r="2" fill="#792a32"/><circle cx="39" cy="51" r="3" fill="#792a32"/></svg>
         </span>
@@ -71,35 +71,12 @@
     </header>
 
     <main id="accueil">
-      <section class="hero" aria-labelledby="hero-title">
-        <div class="hero-copy">
-          <div class="eyebrow"><span class="eyebrow-star">✳</span> <span data-i18n="hero_kicker">DÉCEMBRE 2026</span> <span class="eyebrow-line"></span> <span data-i18n="hero_motto">24 INSTANTS À PARTAGER</span></div>
-          <h1 id="hero-title"><span data-i18n="hero_line1">La magie de Noël</span><br><span data-i18n="hero_line2">s’invite</span><br><em data-i18n="hero_line3">au CSGA.</em><span class="hero-spark" aria-hidden="true">✦</span></h1>
-          <p data-i18n="hero_intro">24 jours pour retrouver les visages, les moments et les petites histoires qui font la vie du CSGA. Chaque case ouvre un album photo et une surprise scientifique.</p>
-          <div class="hero-cta">
-            <a class="main-button" href="#calendrier"><span data-i18n="discover">Découvrir le calendrier</span> <span aria-hidden="true">↘</span></a>
-            <span class="cta-caption" data-i18n="hero_caption">À consommer sans modération scientifique.</span>
-          </div>
-        </div>
-        <div class="hero-art" aria-hidden="true">
-          <div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div>
-          <div class="art-star art-star-a">✦</div><div class="art-star art-star-b">✧</div><div class="art-star art-star-c">✳</div>
-          <div class="art-bubble bubble-one">?</div><div class="art-bubble bubble-two">✻</div><div class="art-bubble bubble-three">✦</div>
-          <div class="hanging-line"></div>
-          <div class="ornament"><div class="ornament-top"></div><div class="ornament-inner">
-            <svg viewBox="0 0 240 260" fill="none"><path d="M106 46v54l-49 82c-10 16-2 27 17 27h92c19 0 27-11 17-27l-49-82V46" stroke="#fbeecf" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M89 46h62" stroke="#fbeecf" stroke-width="10" stroke-linecap="round"/><path d="M68 167c33 14 76-14 107 0l15 29c5 9-3 15-16 15H66c-13 0-21-6-16-15l18-29Z" fill="#f7d39b"/><circle cx="96" cy="183" r="8" fill="#b83b45"/><circle cx="142" cy="194" r="6" fill="#b83b45"/><circle cx="125" cy="171" r="4" fill="#317b63"/><path d="m119 12 7 17 17 7-17 7-7 17-7-17-17-7 17-7 7-17Z" fill="#f6db9d"/><path d="M82 140c19-12 56-15 77 0" stroke="#fbeecf" stroke-width="5" stroke-linecap="round" stroke-dasharray="4 10"/></svg>
-          </div></div>
-          <div class="hero-art-label">FORMULE SECRÈTE<br><strong>24 × CURIOSITÉ</strong></div>
-          <span class="art-badge">100%<br>science</span>
-        </div>
-      </section>
-
-      <section class="status-board" aria-label="Progression du calendrier">
-        <div class="status-note"><span class="status-spark">✶</span><div><span class="micro" data-i18n="pole">MESSAGE DU PÔLE NORD</span><strong id="status-message">Le laboratoire prépare ses surprises…</strong></div></div>
-        <div class="status-stat"><span class="micro" data-i18n="opened_label">CASES DÉCOUVERTES</span><strong><span id="opened-count">0</span><span class="muted-stat"> / 24</span></strong></div>
-        <div class="status-stat"><span class="micro" id="countdown-caption" data-i18n="countdown_first">AVANT LE PREMIER CADEAU</span><strong id="countdown">-- : -- : --</strong></div>
-        <div class="progress-track" aria-label="Progression"><span id="progress-fill"></span></div>
-      </section>
+      <!-- Countdown and progress remain non-visual for the client logic. -->
+      <div class="calendar-runtime-state" hidden aria-hidden="true">
+        <span id="status-message"></span><span id="opened-count">0</span>
+        <span id="countdown-caption"></span><span id="countdown"></span>
+        <span id="progress-fill"></span>
+      </div>
 
       <section class="calendar-section" id="calendrier" aria-labelledby="calendar-title">
         <div class="section-heading">
@@ -114,13 +91,8 @@
         <div class="calendar-legend"><span><i class="legend-dot legend-ready"></i> <span data-i18n="legend_ready">À découvrir</span></span><span><i class="legend-dot legend-opened"></i> <span data-i18n="legend_discovered">Découverte</span></span><span><i class="legend-dot legend-locked"></i> <span data-i18n="legend_locked">Encore un peu de patience</span></span></div>
       </section>
 
-      <section class="lower-section" aria-labelledby="how-title">
-        <div class="info-card info-card-large"><div class="info-icon">✴</div><div><span class="micro" data-i18n="recipe">DES SOUVENIRS À PARTAGER</span><h3 id="how-title"><span data-i18n="recipe_title">Un Noël ensemble.</span><br><em data-i18n="recipe_title_em">Au cœur du CSGA.</em></h3><p data-i18n="recipe_body">Une journée, un album photo, une histoire collective et une petite curiosité scientifique. Prenez le temps de feuilleter les souvenirs du laboratoire tout au long de décembre.</p></div></div>
-
-      </section>
     </main>
 
-    <footer class="site-footer"><div class="footer-brand">Calendar<span>4</span>Christmas <span aria-hidden="true">✦</span></div><p data-i18n="footer">Un calendrier de souvenirs et de découvertes, imaginé pour le CSGA.</p><span data-i18n="copyright">© 2026 · L'AVENT DE LA SCIENCE</span></footer>
   </div>
 
   <dialog class="surprise-dialog" id="surprise-dialog" aria-labelledby="dialog-title">

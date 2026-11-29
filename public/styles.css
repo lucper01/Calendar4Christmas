@@ -261,3 +261,30 @@ body.visitor-calendar .calendar-legend{margin:18px 0}
  body.visitor-calendar .door-number{font-size:29px}
  body.visitor-calendar .brand-mark{display:none}
 }
+
+/* The visitor homepage is the Advent calendar itself. Promotional content
+   has been removed from the HTML; this layout is not JS-dependent. */
+body.calendar-only-layout .site-shell{width:min(1180px,calc(100% - 28px));min-height:100dvh}
+body.calendar-only-layout .site-header{padding:31px 4px 17px}
+body.calendar-only-layout .calendar-section{padding:28px 0 38px}
+body.calendar-only-layout .calendar-runtime-state{display:none!important}
+body.calendar-only-layout .calendar-grid{grid-template-columns:repeat(6,minmax(0,1fr))}
+body.calendar-only-layout .calendar-frame{padding:clamp(10px,2vw,24px)}
+body.calendar-only-layout .site-shell .calendar-section .section-heading{margin-bottom:17px}
+body.calendar-only-layout .site-header .edition,
+body.calendar-only-layout .site-header #lock-again,
+body.calendar-only-layout .site-header #sound-toggle{display:none!important}
+body.calendar-only-layout #preview-toggle{display:none!important}
+body.calendar-only-layout.admin-entry-enabled #preview-toggle{display:inline-flex!important}
+@media(max-width:850px){body.calendar-only-layout .calendar-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:540px){
+ body.calendar-only-layout .site-shell{width:calc(100% - 16px)}
+ body.calendar-only-layout .site-header{padding:24px 5px 10px}
+ body.calendar-only-layout .calendar-section{padding:15px 0 24px}
+ body.calendar-only-layout .calendar-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+ body.calendar-only-layout .calendar-frame{padding:9px}
+ body.calendar-only-layout .section-heading{margin:0 5px 13px}
+ body.calendar-only-layout .section-heading h2{font-size:clamp(26px,8vw,35px)}
+ body.calendar-only-layout .section-heading>p{font-size:11px;line-height:1.5;margin-top:8px}
+ body.calendar-only-layout .door{aspect-ratio:1/1.06}
+}
