@@ -13,15 +13,15 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Fraunces:opsz,wght,SOFT,WONK@9..144,500,0,1;9..144,600,0,1;9..144,700,0,1&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./styles.css?v=21">
+  <link rel="stylesheet" href="./styles.css?v=22">
   <script defer src="./i18n.js?v=14"></script>
   <script defer src="./access.js?v=7"></script>
   <script defer src="./surprises.js?v=7"></script>
   <script defer src="./surprises.en.js?v=7"></script>
   <script defer src="./daily-quizzes.js?v=20"></script>
-  <script defer src="./secure-client.js?v=20"></script>
-  <script defer src="./app.js?v=20"></script>
-  <script defer src="./onboarding.js?v=21"></script>
+  <script defer src="./secure-client.js?v=22"></script>
+  <script defer src="./app.js?v=22"></script>
+  <script defer src="./onboarding.js?v=22"></script>
   <title>Noël au CSGA | Calendar4Christmas 2026</title>
 </head>
 <body class="access-locked calendar-only-layout">
@@ -109,6 +109,7 @@
       <h2 id="dialog-title">Surprise !</h2>
       <div class="day-story"><span class="day-story-label" data-i18n="day_story_label">LE SOUVENIR DU JOUR</span><p id="dialog-body"></p></div>
       <div id="album-gallery" class="album-gallery" hidden></div>
+      <div id="day-quiz-panel" class="day-quiz-panel" hidden></div>
       <div class="quiz-area" id="quiz-area" hidden></div>
       <p class="dialog-explanation" id="dialog-explanation" hidden></p>
       <a class="source-link" id="source-link" target="_blank" rel="noopener noreferrer" hidden>Lire la source scientifique ↗</a>
@@ -205,10 +206,18 @@
   </dialog>
   <dialog id="podium-dialog" class="podium-dialog" aria-labelledby="podium-title">
     <div class="podium-shell">
-      <button type="button" class="welcome-close" id="podium-close" aria-label="Fermer le podium">×</button>
-      <div class="podium-graphic" aria-hidden="true">🏆</div>
-      <h2 id="podium-title">Le podium de Noël</h2>
+      <div class="podium-topline">
+        <span class="podium-topbrand">✦ <span id="podium-overline">NOËL AU CSGA · 2026</span></span>
+        <button type="button" class="podium-close" id="podium-close" aria-label="Fermer le podium">×</button>
+      </div>
+      <div class="podium-hero">
+        <span class="podium-illustration" aria-hidden="true"><span>Ⅰ</span><span>Ⅱ</span><span>Ⅲ</span></span>
+        <span class="podium-eyebrow" id="podium-eyebrow">LE CLASSEMENT SCIENTIFIQUE</span>
+        <h2 id="podium-title">Le podium de Noël</h2>
+        <p class="podium-subtitle" id="podium-subtitle">24 journées. 24 questions. Qui aura le plus de bonnes réponses ?</p>
+      </div>
       <div id="podium-content" class="podium-content" aria-live="polite"></div>
+      <div class="podium-foot" id="podium-foot">Le podium sera dévoilé le 25 décembre à 9 h, heure de Paris.</div>
     </div>
   </dialog>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
