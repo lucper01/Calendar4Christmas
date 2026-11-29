@@ -7,7 +7,7 @@ const loc=(value)=>value?.[lang()]||value?.fr||value?.en||"";
 let manifest=null, selectedDay=1, loading=false, dirty=false, busy=false;
 let activeMediaId=null, explorerItems=[], savedManifest=null;
 let libraryFolder="all", explorerFolder="all";
-let pendingImportPlan=null;
+let pendingImportPlan=null, importPreviewUrls=[];
 const control={
  titleFr:$("admin-title-fr"),titleEn:$("admin-title-en"),
  descFr:$("admin-desc-fr"),descEn:$("admin-desc-en"),
@@ -528,6 +528,8 @@ function countImportable(plan){
  return plan.days.filter(d=>d.files.length>0||Boolean(d.title?.trim())||Boolean(d.description?.trim())).length;
 }
 function renderImportPreview(){
+ for(const url of importPreviewUrls)URL.revokeObjectURL(url);
+ importPreviewUrls=[];
  const plan=pendingImportPlan,grid=$("admin-import-preview");
  grid.replaceChildren();
  $("admin-import-start").disabled=!plan||plan.errors.length>0||countImportable(plan)===0||busy||dirty;
@@ -553,6 +555,16 @@ function renderImportPreview(){
    if(info?.title?.trim())card.append(el("h4","",info.title));
    if(info?.description?.trim())card.append(el("p","admin-import-day-desc",info.description));
    if(info?.files.length){
+     const thumbs=el("div","admin-import-thumbnails");
+     for(const file of info.files.slice(0,4)){
+       if(!file.type?.startsWith("image/")&&!/\\.(jpg|jpeg|png|webp)$/i.test(file.name))continue;
+       const thumb=el("img","admin-import-thumb");
+       const url=URL.createObjectURL(file);
+       importPreviewUrls.push(url);
+       thumb.src=url;thumb.alt=file.name;thumb.loading="lazy";
+       thumbs.append(thumb);
+     }
+     if(thumbs.childElementCount)card.append(thumbs);
      const names=el("p","admin-import-filenames",info.files.map(f=>f.name).join("  ·  "));
      card.append(names);
    }else if(!info?.title?.trim()&&!info?.description?.trim()){
@@ -751,6 +763,10 @@ $("admin-import-close").onclick=()=>{if(!busy)$("admin-import-dialog").close();}
 $("admin-import-cancel").onclick=()=>{if(!busy)$("admin-import-dialog").close();};
 $("admin-import-start").onclick=()=>{if(pendingImportPlan&&!busy)void importDayFolders(pendingImportPlan);};
 $("admin-import-dialog").addEventListener("cancel",event=>{if(busy)event.preventDefault();});
+$("admin-import-dialog").addEventListener("close",()=>{
+ for(const url of importPreviewUrls)URL.revokeObjectURL(url);
+ importPreviewUrls=[];
+});
 $("admin-folder-mode").addEventListener("change",renderImportPreview);
 control.bonus.addEventListener("change",()=>{showBonusForm();markDirty()});
 Object.values(control).forEach(field=>{
