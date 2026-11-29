@@ -6,6 +6,7 @@ const lang=()=>window.C4C_I18N?.lang||"fr";
 const loc=(value)=>value?.[lang()]||value?.fr||value?.en||"";
 let manifest=null, selectedDay=1, loading=false, dirty=false, busy=false;
 let activeMediaId=null, explorerItems=[], savedManifest=null;
+let libraryFolder="all", explorerFolder="all";
 const control={
  titleFr:$("admin-title-fr"),titleEn:$("admin-title-en"),
  descFr:$("admin-desc-fr"),descEn:$("admin-desc-en"),
@@ -67,7 +68,7 @@ function setWords(){
  $("admin-translate").textContent=t("Traduire FR → EN","Translate FR → EN");
  $("admin-auto-translate-text").textContent=t("Traduction anglaise automatique à l’enregistrement","Auto-translate English when saving");
  $("admin-days-heading").textContent=t("Les 24 journées","All 24 days");
- $("admin-days-hint").textContent=t("Les cases peuvent rester vides pendant la préparation. Reset all conserve les fichiers R2.","Days may remain empty while editing. Reset all preserves R2 media.");
+ $("admin-days-hint").textContent=t("Les cases peuvent rester vides pendant la préparation. Attention, Reset all efface aussi les fichiers R2.","Days may remain empty while editing. Warning: Reset all also deletes R2 files.");
  $("admin-selected-heading").textContent=t("Photos de cette journée","Photos for this day");
  $("admin-media-help").textContent=t("Utilisez les flèches pour modifier l'ordre.","Use arrows to reorder photos.");
  $("admin-bonus-heading").textContent=t("Surprise du jour","Daily science bonus");
@@ -79,6 +80,11 @@ function setWords(){
  $("admin-library-heading").textContent=t("Médiathèque","Media library");
  $("admin-library-hint").textContent=t("Appuyez sur une photo pour l'affecter au jour sélectionné. Un média peut figurer dans plusieurs jours.","Tap a photo to assign it to the selected day. A media item may appear on multiple days.");
  $("admin-upload-label").textContent=t("Ajouter des photos ou vidéos","Add photos or videos");
+ $("admin-folder-import-title").textContent=t("Importer un dossier de 24 jours","Import a folder with 24 days");
+ $("admin-folder-import-hint").textContent=t("Sélectionne le dossier contenant Jour1 à Jour24 et leurs infos.txt","Select the folder containing Jour1 to Jour24 and their infos.txt files");
+ $("admin-folder-mode-title").textContent=t("Affectation des nouvelles photos","New photo assignments");
+ $("admin-folder-mode").options[0].textContent=t("Remplacer les photos des jours importés (sans les supprimer de R2)","Replace photos for imported days (keep old files in R2)");
+ $("admin-folder-mode").options[1].textContent=t("Ajouter aux photos des jours existants","Append to existing daily photos");
  $("admin-upload-hint").textContent=t("JPEG, PNG, WebP, MP4 · 24 Mio maximum par fichier","JPEG, PNG, WebP, MP4 · 24 MiB maximum per file");
  $("admin-library-search").placeholder=t("Rechercher un média…","Search media…");
  $("admin-quiz-note").textContent=t("Saisissez 2 à 4 réponses dans chaque langue (une par ligne) et sélectionnez la bonne réponse.","Enter 2 to 4 answers in each language (one per line) and select the correct answer.");
@@ -161,6 +167,42 @@ function renderSelected(){
  });
 }
 function assignedDays(id){return manifest.days.filter(d=>d.media.includes(id)).map(d=>d.day);}
+function folderLabel(key){
+ if(key==="all")return t("Tous les dossiers","All folders");
+ if(key==="unassigned")return t("Non affectés","Unassigned");
+ const day=Number(key.slice(3));
+ return t("Jour ","Day ")+day;
+}
+function folderItems(key,items){
+ if(key==="all")return items;
+ if(key==="unassigned")return items.filter(item=>assignedDays(item.id).length===0);
+ const day=Number(key.slice(3));
+ return items.filter(item=>manifest.days.some(d=>d.day===day&&d.media.includes(item.id)));
+}
+function folderSections(items,chosen){
+ if(chosen!=="all")return [{name:folderLabel(chosen),items:folderItems(chosen,items)}];
+ const groups=manifest.days.map(day=>({
+   name:t("Jour ","Day ")+day.day,items:items.filter(m=>day.media.includes(m.id))
+ }));
+ groups.push({name:t("Non affectés","Unassigned"),items:items.filter(m=>assignedDays(m.id).length===0)});
+ return groups;
+}
+function renderFolderNavigation(id,active,isExplorer){
+ const container=$(id);container.replaceChildren();
+ const keys=["all",...manifest.days.map(x=>"day"+x.day),"unassigned"];
+ for(const key of keys){
+   const count=folderItems(key,manifest.mediaLibrary).length;
+   const button=el("button","admin-folder-chip"+(key===active?" is-current":""),folderLabel(key));
+   button.type="button";
+   button.setAttribute("aria-pressed",String(key===active));
+   button.append(el("small","",String(count)));
+   button.onclick=()=>{
+     if(isExplorer){explorerFolder=key;renderExplorer();}
+     else{libraryFolder=key;renderLibrary();}
+   };
+   container.append(button);
+ }
+}
 function filteredMedia(term="",filter="all"){
  const needle=term.trim().toLowerCase();
  return manifest.mediaLibrary.filter(m=>{
@@ -183,19 +225,30 @@ function openExplorer(){
 }
 function renderExplorer(){
  if(!manifest)return;
- const items=filteredMedia($("admin-explorer-search").value,$("admin-explorer-filter").value);
- explorerItems=items.map(m=>m.id);
+ const matching=filteredMedia($("admin-explorer-search").value,$("admin-explorer-filter").value);
+ const sections=folderSections(matching,explorerFolder);
+ const items=folderItems(explorerFolder,matching);
+ explorerItems=[...new Set(items.map(m=>m.id))];
+ renderFolderNavigation("admin-explorer-folder-nav",explorerFolder,true);
  $("admin-explorer-counter").textContent=items.length+" / "+manifest.mediaLibrary.length+" "+t("médias","media");
  const grid=$("admin-explorer-grid");grid.replaceChildren();
- for(const item of items){
-   const card=el("button","admin-explorer-card");card.type="button";
-   const photo=mediaThumb(item);photo.className="admin-explorer-thumb";
-   card.append(photo,el("strong","",item.original||item.filename||item.id),
-     el("small","",item.id+" · "+(assignedDays(item.id).length?
-       t("Jours ","Days ")+assignedDays(item.id).join(", "):t("Non affecté","Unassigned"))));
-   card.onclick=()=>openLightbox(item.id);grid.append(card);
+ for(const section of sections){
+   const heading=el("div","admin-gallery-section-heading");
+   heading.append(el("strong","",section.name),el("small","",section.items.length+" "+t("médias","media")));
+   grid.append(heading);
+   if(!section.items.length){
+     grid.append(el("p","admin-empty admin-section-empty",t("Dossier vide","Empty folder")));
+     continue;
+   }
+   for(const item of section.items){
+     const card=el("button","admin-explorer-card");card.type="button";
+     const photo=mediaThumb(item);photo.className="admin-explorer-thumb";
+     card.append(photo,el("strong","",item.original||item.filename||item.id),
+       el("small","",item.id+" · "+(assignedDays(item.id).length?
+         t("Jours ","Days ")+assignedDays(item.id).join(", "):t("Non affecté","Unassigned"))));
+     card.onclick=()=>openLightbox(item.id);grid.append(card);
+   }
  }
- if(!items.length)grid.append(el("p","admin-empty",t("Aucun résultat.","No results.")));
 }
 function refreshLightbox(id){
  const item=mediaById(id);if(!item)return;
@@ -307,24 +360,32 @@ function renderLibrary(){
  const grid=$("admin-library-grid"),term=$("admin-library-search").value.trim().toLowerCase();
  const filter=$("admin-library-filter").value;
  grid.replaceChildren();
- const entries=filteredMedia(term,filter);
+ const items=filteredMedia(term,filter);
+ const sections=folderSections(items,libraryFolder);
+ renderFolderNavigation("admin-folder-navigation",libraryFolder,false);
  $("admin-library-total").textContent=manifest.mediaLibrary.length+t(" médias"," media");
- for(const item of entries){
-   const assigned=current().media.includes(item.id);
-   const card=el("button","admin-library-item"+(assigned?" is-assigned":""));
-   card.type="button";card.title=(item.original||item.filename)+t(" · Appuyer pour affecter"," · Tap to assign");
-   card.draggable=true;
-   card.ondragstart=e=>e.dataTransfer?.setData("text/plain",item.id);
-   card.append(mediaThumb(item),el("small","",item.id+(assigned?" ✓":"")));
-   card.onclick=()=>{
-     writeForm();
-     const list=current().media;
-     if(list.includes(item.id))list.splice(list.indexOf(item.id),1);
-     else list.push(item.id);
-     markDirty();renderAll();
-   };
-   card.addEventListener("contextmenu",e=>{e.preventDefault();openLightbox(item.id);});
-   grid.append(card);
+ for(const section of sections){
+   const heading=el("div","admin-gallery-section-heading");
+   heading.append(el("strong","",section.name),el("small","",section.items.length+" "+t("médias","media")));
+   grid.append(heading);
+   if(!section.items.length){grid.append(el("p","admin-empty admin-section-empty",t("Dossier vide","Empty folder")));continue;}
+   for(const item of section.items){
+     const assigned=current().media.includes(item.id);
+     const card=el("button","admin-library-item"+(assigned?" is-assigned":""));
+     card.type="button";card.title=(item.original||item.filename)+t(" · Appuyer pour affecter"," · Tap to assign");
+     card.draggable=true;
+     card.ondragstart=e=>e.dataTransfer?.setData("text/plain",item.id);
+     card.append(mediaThumb(item),el("small","",item.id+(assigned?" ✓":"")));
+     card.onclick=()=>{
+       writeForm();
+       const list=current().media;
+       if(list.includes(item.id))list.splice(list.indexOf(item.id),1);
+       else list.push(item.id);
+       markDirty();renderAll();
+     };
+     card.addEventListener("contextmenu",e=>{e.preventDefault();openLightbox(item.id);});
+     grid.append(card);
+   }
  }
 }
 function renderForm(){
@@ -446,6 +507,126 @@ async function save(){
  }catch(error){message(error.message,true)}
  finally{busy=false;$("admin-save").disabled=false}
 }
+function fileMime(file){
+ const type=(file.type||"").toLowerCase();
+ if(["image/jpeg","image/png","image/webp","video/mp4"].includes(type))return type;
+ const n=file.name.toLowerCase();
+ if(/\.jpe?g$/.test(n))return "image/jpeg";
+ if(/\.png$/.test(n))return "image/png";
+ if(/\.webp$/.test(n))return "image/webp";
+ if(/\.mp4$/.test(n))return "video/mp4";
+ return "application/octet-stream";
+}
+function folderProgress(text,error=false){
+ const node=$("admin-folder-progress");
+ node.textContent=text;node.classList.toggle("is-error",error);
+}
+async function importDayFolders(files){
+ if(busy||!manifest)return;
+ const input=$("admin-folder-input");
+ try{
+   if(dirty){
+     folderProgress(t("Enregistre d'abord les modifications en cours avant d'importer le dossier.",
+       "Save existing changes before importing a folder."),true);
+     return;
+   }
+   const plan=await window.C4C_FOLDER_IMPORT.parseFolderFiles(files);
+   if(plan.errors.length){
+     folderProgress(plan.errors.join(" ; "),true);
+     return;
+   }
+   const activeDays=plan.days.filter(d=>d.files.length>0||
+     Boolean(d.title?.trim())||Boolean(d.description?.trim()));
+   if(!activeDays.length){
+     folderProgress(t("Ce dossier ne contient pas encore de photos ou de descriptions remplies. Aucun changement effectué.",
+       "No photos or completed descriptions were found. Nothing was changed."),true);
+     return;
+   }
+   const mode=$("admin-folder-mode").value;
+   for(const d of activeDays){
+     const existing=manifest.days.find(x=>x.day===d.day);
+     if(mode==="append"&&existing.media.length+d.files.length>50){
+       folderProgress(t("Jour ","Day ")+d.day+": "+t("plus de 50 médias après ajout.","more than 50 media files after append."),true);
+       return;
+     }
+   }
+   const warning=plan.warnings.length?(" "+plan.warnings.length+
+     t(" fichier(s) ignoré(s)."," file(s) ignored.")):"";
+   const summary=t("Importer ","Import ")+plan.fileCount+t(" média(s) réparti(s) sur "," media across ")+
+     activeDays.length+t(" jour(s), et compléter les descriptions françaises ?",
+       " day(s), and fill French titles and descriptions?")+
+     "\n"+(mode==="replace"?
+       t("Les photos des jours concernés seront remplacées dans le calendrier, mais resteront dans R2.",
+         "Existing day assignments will be replaced, but previous R2 files will remain."):
+       t("Les photos seront ajoutées aux jours existants.","Photos will be appended to existing days."))+warning;
+   if(!window.confirm(summary))return;
+   busy=true;input.disabled=true;
+   $("admin-save").disabled=true;
+   const uploaded=new Map(activeDays.map(d=>[d.day,[]]));
+   let done=0;
+   const total=activeDays.reduce((sum,d)=>sum+d.files.length,0);
+   let uploadError=null;
+   for(const day of activeDays){
+     for(const file of day.files){
+       try{
+         folderProgress(t("Importation des médias","Uploading media")+" "+(++done)+"/"+total+
+           " · "+t("Jour ","Day ")+day.day+" · "+file.name);
+         const result=await api("/api/admin/media",{
+           method:"POST",
+           headers:{"Content-Type":fileMime(file),"X-Filename":encodeURIComponent(file.name)},
+           body:file
+         });
+         uploaded.get(day.day).push(result.media.id);
+       }catch(e){uploadError=t("Échec pour ","Upload failed for ")+file.name+" : "+e.message;break;}
+     }
+     if(uploadError)break;
+   }
+   // Always synchronize with the server after uploads, which alter calendar.json
+   // one file at a time. Never save an out-of-date mediaLibrary over the new one.
+   const latest=(await api("/api/admin/calendar")).manifest;
+   manifest=latest;savedManifest=structuredClone(latest);
+   if(uploadError){
+     renderAll();
+     folderProgress(uploadError+" "+t(
+       "Les fichiers déjà envoyés sont conservés dans la médiathèque sans être affectés. Vérifie avant de réessayer.",
+       "Already uploaded files remain in the media library without day assignments. Check before retrying."),true);
+     return;
+   }
+   for(const d of activeDays){
+     const day=manifest.days.find(x=>x.day===d.day);
+     const ids=uploaded.get(d.day);
+     if(ids.length){
+       day.media=mode==="replace"?ids:[...new Set([...day.media,...ids])];
+     }
+     if(d.title?.trim())day.title.fr=d.title.trim();
+     if(d.description?.trim())day.description.fr=d.description.trim();
+   }
+   selectedDay=activeDays[0].day;
+   libraryFolder="day"+selectedDay;
+   explorerFolder="day"+selectedDay;
+   dirty=true;$("admin-save").classList.add("has-changes");
+   if($("admin-auto-translate").checked)await translatePending();
+   await api("/api/admin/calendar",{
+     method:"PUT",headers:{"Content-Type":"application/json"},
+     body:JSON.stringify(manifest)
+   });
+   savedManifest=structuredClone(manifest);
+   dirty=false;$("admin-save").classList.remove("has-changes");
+   renderAll();renderExplorer();
+   folderProgress(t("Importation terminée : ","Import completed: ")+
+     total+t(" média(s), "," media, ")+activeDays.length+t(" journée(s) actualisée(s).",
+       " day(s) updated."));
+ }catch(e){
+   folderProgress(t("Erreur pendant l'importation : ","Import error: ")+e.message+
+     (dirty?t(" Les changements préparés sont encore affichés, enregistre-les avant de recharger.",
+       " Prepared changes remain visible; save them before reloading."):""),true);
+   if(manifest)renderAll();
+ }finally{
+   busy=false;input.disabled=false;
+   $("admin-save").disabled=false;
+   input.value="";
+ }
+}
 async function upload(files){
  if(!manifest||busy)return;
  writeForm();
@@ -498,6 +679,7 @@ $("admin-save").onclick=save;
 $("admin-status").onclick=status;
 $("admin-library-search").addEventListener("input",()=>manifest&&renderLibrary());
 $("admin-upload-input").addEventListener("change",event=>upload([...event.target.files]));
+$("admin-folder-input").addEventListener("change",event=>importDayFolders([...event.target.files]));
 control.bonus.addEventListener("change",()=>{showBonusForm();markDirty()});
 Object.values(control).forEach(field=>{
  if(field!==control.bonus)field.addEventListener("input",markDirty);

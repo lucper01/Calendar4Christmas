@@ -7,9 +7,10 @@
   <title>Calendar4Christmas | Administration</title>
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/styles.css?v=7">
-  <link rel="stylesheet" href="/admin.css?v=9">
+  <link rel="stylesheet" href="/admin.css?v=11">
   <script defer src="/i18n.js?v=7"></script>
-  <script defer src="/admin.js?v=10"></script>
+  <script defer src="/import-folders.js?v=11"></script>
+  <script defer src="/admin.js?v=11"></script>
 </head>
 <body class="admin-body">
   <header class="admin-topbar">
@@ -107,7 +108,24 @@
         <div class="admin-panel-heading"><h2 id="admin-library-heading">Médiathèque</h2>
           <span id="admin-library-total">0 médias</span></div>
         <p class="admin-hint" id="admin-library-hint">Appuyez sur une photo pour l'ajouter à la journée sélectionnée. Les photos peuvent figurer dans plusieurs journées.</p>
-        <label class="admin-upload" for="admin-upload-input">
+        <div class="admin-folder-import">
+          <label class="admin-upload admin-folder-drop" for="admin-folder-input">
+            <span class="admin-upload-icon">▣</span>
+            <strong id="admin-folder-import-title">Importer un dossier de 24 jours</strong>
+            <small id="admin-folder-import-hint">Sélectionner le dossier parent contenant Jour1 à Jour24 et leurs fichiers infos.txt</small>
+            <input id="admin-folder-input" type="file" webkitdirectory directory multiple>
+          </label>
+          <div class="admin-folder-options">
+            <label for="admin-folder-mode"><span id="admin-folder-mode-title">Importation des photos</span>
+              <select id="admin-folder-mode">
+                <option value="replace">Remplacer les affectations des jours importés</option>
+                <option value="append">Ajouter aux photos déjà affectées</option>
+              </select>
+            </label>
+          </div>
+          <div id="admin-folder-progress" role="status" aria-live="polite"></div>
+        </div>
+                <label class="admin-upload" for="admin-upload-input">
           <span class="admin-upload-icon">＋</span>
           <strong id="admin-upload-label">Ajouter des photos ou vidéos</strong>
           <small id="admin-upload-hint">JPEG, PNG, WebP, MP4 · 24 Mio maximum par fichier</small>
@@ -123,6 +141,7 @@
           </select>
         </div>
         <input id="admin-library-search" type="search" placeholder="Rechercher un média…" aria-label="Rechercher un média">
+        <div class="admin-folder-navigation" id="admin-folder-navigation" aria-label="Dossiers de la galerie"></div>
         <div class="admin-library-grid" id="admin-library-grid"></div>
       </section>
     </div>
@@ -145,6 +164,7 @@
           <option value="unassigned">Non affectés</option>
         </select>
       </div>
+      <div class="admin-explorer-folder-nav" id="admin-explorer-folder-nav" aria-label="Dossiers du calendrier"></div>
       <div id="admin-explorer-grid" class="admin-explorer-grid"></div>
       <footer class="admin-explorer-footer">
         <p id="admin-explorer-help">Sélectionnez un média pour l'agrandir, l'affecter à un jour ou le supprimer.</p>
