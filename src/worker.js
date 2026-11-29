@@ -155,7 +155,7 @@ async function streamMedia(request,env,id) {
   h.set("Content-Length",String(file.size));
   return new Response(file.body,{headers:h});
 }
-async function readJson(request,max=180000){
+async function readJson(request,max=4*1024*1024){
   const declared=Number(request.headers.get("Content-Length")||0);
   if(declared>max)return null;
   const text=await request.text();
@@ -164,7 +164,7 @@ async function readJson(request,max=180000){
 }
 function validLocale(value,max,required=false){
   return value && typeof value==="object" && ["fr","en"].every(k=>
-    typeof value[k]==="string" && value[k].length<=max
+    typeof value[k]==="string" && (max==null || value[k].length<=max)
     && (!required || value[k].trim().length>0));
 }
 function validateManifest(data){
@@ -183,7 +183,7 @@ function validateManifest(data){
   for(const d of data.days){
     if(!Number.isInteger(d.day)||d.day<1||d.day>24||days.has(d.day) ||
        d.type!=="album"||!validLocale(d.title,180,true)||
-       !validLocale(d.description,3000)||!Array.isArray(d.media)||
+       !validLocale(d.description,null)||!Array.isArray(d.media)||
        d.media.length>50||
        d.media.some(id=>!ids.has(id))||
        (new Set(d.media)).size!==d.media.length)return "Répartition ou contenu du jour invalide.";
