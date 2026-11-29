@@ -203,3 +203,61 @@ body.access-locked .confetti-layer{display:none!important}
  .dialog-actions button{min-height:48px}
 }
 @media(prefers-reduced-motion:reduce){.hero-art,.art-star,.ornament{animation:none}}
+
+/* Visitors see the Advent calendar immediately, without promotional or
+   informational sections. Works across phones, tablets and desktops. */
+body.visitor-calendar .hero,
+body.visitor-calendar .status-board,
+body.visitor-calendar .lower-section,
+body.visitor-calendar .site-footer{display:none!important}
+body.visitor-calendar .site-shell{width:min(1180px,calc(100% - 46px));min-height:100dvh}
+body.visitor-calendar .site-header{padding:42px 0 19px;gap:15px}
+body.visitor-calendar .preview-toggle{display:none!important}
+body.visitor-calendar.admin-entry-enabled .preview-toggle{display:inline-flex!important}
+body.visitor-calendar .edition,
+body.visitor-calendar .lock-button,
+body.visitor-calendar .icon-button{display:none!important}
+body.visitor-calendar .header-actions{gap:10px;flex-wrap:wrap;justify-content:flex-end}
+body.visitor-calendar .calendar-section{padding:32px 0 44px;scroll-margin-top:10px}
+body.visitor-calendar .section-heading{align-items:center;margin:0 0 21px;gap:16px}
+body.visitor-calendar .section-kicker{font-size:9px}
+body.visitor-calendar .section-heading h2{font-size:clamp(29px,4vw,45px);margin:9px 0 0}
+body.visitor-calendar .section-heading>p{max-width:245px;font-size:12px;line-height:1.65}
+body.visitor-calendar .calendar-frame{padding:clamp(13px,2vw,26px)}
+body.visitor-calendar .calendar-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(9px,1.3vw,15px)}
+body.visitor-calendar .door{aspect-ratio:1/1.04}
+body.visitor-calendar .calendar-legend{margin:18px 0}
+@media(max-width:850px){
+ body.visitor-calendar .site-shell{width:calc(100% - 34px)}
+ body.visitor-calendar .site-header{padding-top:42px}
+ body.visitor-calendar .calendar-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+ body.visitor-calendar .section-heading{align-items:start}
+ body.visitor-calendar .section-heading>p{font-size:11px}
+}
+@media(max-width:540px){
+ body.visitor-calendar .site-shell{width:calc(100% - 20px)}
+ body.visitor-calendar .site-header{padding:33px 4px 10px}
+ body.visitor-calendar .brand-mark{width:34px;height:34px;border-radius:10px}
+ body.visitor-calendar .brand-mark svg{width:25px}
+ body.visitor-calendar .brand-text{font-size:14px}
+ body.visitor-calendar .brand-text small{font-size:7px;margin-top:4px}
+ body.visitor-calendar .header-actions>.language-picker{margin:0}
+ body.visitor-calendar .calendar-section{padding:21px 0 33px}
+ body.visitor-calendar .section-heading{display:block;margin:0 5px 15px}
+ body.visitor-calendar .section-heading h2{font-size:clamp(27px,8.4vw,35px);line-height:1.15}
+ body.visitor-calendar .section-heading>p{margin:7px 0 0;max-width:unset;font-size:11px;line-height:1.5}
+ body.visitor-calendar .calendar-frame{padding:10px;border-radius:13px}
+ body.visitor-calendar .calendar-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+ body.visitor-calendar .door{aspect-ratio:1/1.06;min-height:0}
+ body.visitor-calendar .door-number{font-size:clamp(29px,10vw,47px)}
+ body.visitor-calendar .door-icon{font-size:clamp(22px,8vw,34px)}
+ body.visitor-calendar .door-date{font-size:7px;letter-spacing:.09em}
+ body.visitor-calendar .door-status{font-size:6px;letter-spacing:0}
+ body.visitor-calendar .calendar-legend{gap:10px;font-size:10px;padding:0 7px}
+}
+@media(max-width:350px){
+ body.visitor-calendar .calendar-grid{gap:5px}
+ body.visitor-calendar .calendar-frame{padding:8px}
+ body.visitor-calendar .door-number{font-size:29px}
+ body.visitor-calendar .brand-mark{display:none}
+}
