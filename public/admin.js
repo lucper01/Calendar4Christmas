@@ -476,21 +476,35 @@ function translationCandidates(){
 async function translatePending(){
  const candidates=translationCandidates();
  if(!candidates.length)return;
- const count=candidates.length;
- for(let i=0;i<count;i+=20){
-   const chunk=candidates.slice(i,i+20);
+ // Translate each non-empty paragraph line separately so deliberate blank
+ // lines and paragraph breaks in infos.txt survive in the English version.
+ const units=[];
+ const layouts=candidates.map(candidate=>{
+   const lines=candidate.fr.split("\n");
+   const positions=lines.map(line=>{
+     if(!line.trim())return null;
+     const index=units.length;
+     units.push({text:line.trim(),translation:""});
+     return index;
+   });
+   return {candidate,positions};
+ });
+ for(let i=0;i<units.length;i+=20){
+   const chunk=units.slice(i,i+20);
    message(t("Traduction anglaise automatique : ","Translating to English: ")+
-     (i+chunk.length)+"/"+count);
+     (i+chunk.length)+"/"+units.length);
    const out=await api("/api/admin/translate",{
      method:"POST",headers:{"Content-Type":"application/json"},
-     body:JSON.stringify({texts:chunk.map(x=>x.fr)})
+     body:JSON.stringify({texts:chunk.map(x=>x.text)})
    });
    if(!Array.isArray(out.translations)||out.translations.length!==chunk.length)
      throw Error(t("Réponse de traduction incomplète.","Incomplete translation result."));
-   chunk.forEach((p,j)=>{
-     if(typeof p.set==="function")p.set(out.translations[j]);
-     else p.en=out.translations[j];
-   });
+   chunk.forEach((unit,j)=>{unit.translation=out.translations[j];});
+ }
+ for(const {candidate,positions} of layouts){
+   const en=positions.map(i=>i===null?"":units[i].translation).join("\n");
+   if(typeof candidate.set==="function")candidate.set(en);
+   else candidate.en=en;
  }
 }
 async function save(){
