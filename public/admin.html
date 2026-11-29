@@ -7,9 +7,9 @@
   <title>Calendar4Christmas | Administration</title>
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/styles.css?v=7">
-  <link rel="stylesheet" href="/admin.css?v=8">
+  <link rel="stylesheet" href="/admin.css?v=9">
   <script defer src="/i18n.js?v=7"></script>
-  <script defer src="/admin.js?v=8"></script>
+  <script defer src="/admin.js?v=9"></script>
 </head>
 <body class="admin-body">
   <header class="admin-topbar">
@@ -32,6 +32,10 @@
         <button id="admin-explore" class="admin-quiet-button" type="button">⛶ Galerie plein écran</button>
         <button id="admin-reset-all" class="admin-danger-button" type="button">Reset all</button>
         <button id="admin-status" class="admin-quiet-button" type="button">Vérifier les fichiers</button>
+        <label class="admin-auto-translate"><input id="admin-auto-translate" type="checkbox" checked>
+          <span id="admin-auto-translate-text">Traduire automatiquement en anglais</span>
+        </label>
+        <button id="admin-translate" class="admin-quiet-button" type="button">Traduire FR → EN</button>
         <button id="admin-save" class="main-button" type="button">Enregistrer les changements</button>
       </div>
     </div>
