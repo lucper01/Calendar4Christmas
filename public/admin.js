@@ -8,7 +8,7 @@ let manifest=null, selectedDay=1, loading=false, dirty=false, busy=false;
 let activeMediaId=null, explorerItems=[], savedManifest=null;
 let libraryFolder="all", explorerFolder="all";
 let pendingImportPlan=null, importPreviewUrls=[];
-let participantsCache=[];
+let participantsCache=[], participantLinkBusy=false;
 const control={
  titleFr:$("admin-title-fr"),titleEn:$("admin-title-en"),
  descFr:$("admin-desc-fr"),descEn:$("admin-desc-en"),
@@ -25,9 +25,9 @@ const message=(text,error=false)=>{
 function participantWords(){
  $("admin-participants-open").textContent=t("♟ Participants et scores","♟ Participants & scores");
  $("admin-participants-title").textContent=t("Participants et résultats","Participants and results");
- $("admin-participants-intro").textContent=t("Suivi des inscriptions, des bonnes réponses et des participations quotidiennes.",
-  "Track registrations, correct answers and daily participation.");
- $("admin-participants-count-label").textContent=t("Inscrits","Registered");
+ $("admin-participants-intro").textContent=t("Classement consolidé par personne : une seule réponse par jour, même sur plusieurs appareils.",
+  "Consolidated ranking by person: one answer per day, even across devices.");
+ $("admin-participants-count-label").textContent=t("Personnes inscrites","Registered people");
  $("admin-participants-active-label").textContent=t("Actifs","Active");
  $("admin-participants-answers-label").textContent=t("Réponses enregistrées","Recorded answers");
  $("admin-participants-search").placeholder=t("Rechercher un pseudonyme…","Search by nickname…");
@@ -47,11 +47,11 @@ function csvSafe(value){
  return '"'+safe.replaceAll('"','""')+'"';
 }
 function exportParticipantCsv(){
- const cols=["ID","Pseudo","Inscription","Dernière réponse","Score","QCM",
+ const cols=["ID","Pseudo","Autres pseudonymes","Sessions","IDs sessions","Inscription","Dernière réponse","Score","QCM",
    ...Array.from({length:24},(_,i)=>"Jour "+(i+1)+" (réponse/correct/horodatage)")];
  const rows=participantsCache.map(p=>{
    const answers=new Map(p.answers.map(a=>[a.day,a]));
-   return [p.id,p.nickname,p.registeredAt,p.lastAnswerAt,p.score,p.attempts,
+   return [p.id,p.nickname,(p.aliases||[]).filter(n=>n!==p.nickname).join(" | "),p.sessionCount||1,(p.sessionIds||[p.id]).join(" | "),p.registeredAt,p.lastAnswerAt,p.score,p.attempts,
      ...Array.from({length:24},(_,i)=>{
        const a=answers.get(i+1);return a?String.fromCharCode(65+a.choice)+"/"+(a.correct?"1":"0")+"/"+(a.answeredAt||""):"";
      })];
@@ -66,6 +66,42 @@ function renderParticipantDetail(p){
  node.hidden=false;node.replaceChildren();
  const title=el("h3","",p.nickname);node.append(title);
  const note=el("p","",t("Identifiant interne : ","Internal ID: ")+p.id);node.append(note);
+ const aliases=p.aliases||[p.nickname];
+ node.append(el("p","",t("Sessions regroupées : ","Grouped sessions: ")+(p.sessionCount||1)+" · "+aliases.join(" / ")));
+ node.append(el("p","",t("Si deux sessions ont répondu le même jour, seule la première réponse est comptée.",
+   "If two sessions answered on the same day, only the first answer counts.")));
+ const links=el("div","admin-participant-links");
+ const label=el("label","",t("Rapprocher avec un autre pseudonyme","Link to another nickname"));
+ const select=el("select","");
+ select.setAttribute("aria-label",t("Autre pseudonyme","Other nickname"));
+ const placeholder=el("option","",t("Choisir un profil…","Choose a profile…"));placeholder.value="";select.append(placeholder);
+ const normalize=name=>name.normalize("NFKD").replace(/\p{M}/gu,"").toLowerCase().replace(/[^\p{L}\p{N}]/gu,"");
+ const distance=(a,b)=>{
+   a=normalize(a);b=normalize(b);
+   if(a.length>=3&&b.length>=3&&(a.includes(b)||b.includes(a)))return 0;
+   let d=Array.from({length:b.length+1},(_,i)=>i);
+   for(let i=0;i<a.length;i++){
+     const next=[i+1];
+     for(let j=0;j<b.length;j++)next.push(Math.min(d[j+1]+1,next[j]+1,d[j]+(a[i]===b[j]?0:1)));
+     d=next;
+   }
+   return d[b.length];
+ };
+ const candidates=participantsCache.filter(q=>q.id!==p.id).sort((a,b)=>
+   distance(p.nickname,a.nickname)-distance(p.nickname,b.nickname)||a.nickname.localeCompare(b.nickname));
+ for(const q of candidates){
+   const option=el("option","",q.nickname+" · "+q.score+"/24");option.value=q.id;select.append(option);
+ }
+ label.append(select);links.append(label);
+ const merge=el("button","admin-quiet-button",t("Regrouper les profils","Merge profiles"));
+ merge.type="button";merge.disabled=true;select.onchange=()=>{merge.disabled=!select.value||participantLinkBusy};
+ merge.onclick=()=>void saveParticipantLink("merge",p,select.value);
+ links.append(merge);
+ if(p.manualLink){
+   const undo=el("button","admin-quiet-button",t("Annuler le rapprochement manuel","Undo manual merge"));
+   undo.type="button";undo.onclick=()=>void saveParticipantLink("undo",p);links.append(undo);
+ }
+ node.append(links);
  const wrap=el("div","admin-answers-grid");
  const byDay=new Map(p.answers.map(a=>[a.day,a]));
  for(let d=1;d<=24;d++){
@@ -77,13 +113,30 @@ function renderParticipantDetail(p){
  }
  node.append(wrap);
 }
+async function saveParticipantLink(action,p,target){
+ if(participantLinkBusy)return;
+ const other=participantsCache.find(q=>q.id===target);
+ if(action==="merge"&&!other)return;
+ const question=action==="merge"
+   ?t("Ces deux profils appartiennent-ils à la même personne ? ","Do these profiles belong to the same person? ")+p.nickname+" / "+other.nickname
+   :t("Annuler les rapprochements manuels de ce groupe ? Les réponses originales seront conservées.",
+      "Undo manual links in this group? Original answers will be preserved.");
+ if(!confirm(question))return;
+ participantLinkBusy=true;
+ try{
+   await api("/api/admin/participants/links",{method:"POST",headers:{"Content-Type":"application/json"},
+     body:JSON.stringify({action,source:p.id,target})});
+   await loadParticipants();
+ }catch(error){$("admin-participants-feedback").textContent=error.message;}
+ finally{participantLinkBusy=false;}
+}
 function renderParticipants(){
  const term=$("admin-participants-search")?.value.trim().toLocaleLowerCase()||"";
- const list=participantsCache.filter(p=>p.nickname.toLocaleLowerCase().includes(term)||p.id.includes(term));
+ const list=participantsCache.filter(p=>(p.aliases||[p.nickname]).some(name=>name.toLocaleLowerCase().includes(term))||(p.sessionIds||[p.id]).some(id=>id.includes(term)));
  const body=$("admin-participants-rows");body.replaceChildren();
  for(const p of list){
    const row=document.createElement("tr");
-   for(const value of [p.nickname,p.score+" / 24",p.attempts,p.registeredAt?
+   for(const value of [p.nickname+(p.sessionCount>1?" · "+p.sessionCount+" sessions":""),p.score+" / 24",p.attempts,p.registeredAt?
      new Date(p.registeredAt).toLocaleDateString(lang()==="fr"?"fr-FR":"en-GB"):"—"]){
      row.append(el("td","",String(value)));
    }
