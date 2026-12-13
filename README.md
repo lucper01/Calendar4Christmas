@@ -115,6 +115,12 @@ L'import par dossier nécessite un navigateur compatible (Chrome ou Edge recomma
 
 Les photos sont dans R2 aux clés `media/m001.jpg`, etc. Le fichier `calendar.json` est placé à la racine du bucket. Les routes `/api/media/*` contrôlent les dates de publication, sauf en mode démo.
 
+## Consolidation du podium et des participants
+
+Le classement regroupe les pseudonymes équivalents indépendamment des majuscules, accents, espaces et signes de ponctuation. Les réponses des différentes sessions sont réunies, avec une seule réponse par jour : la première chronologiquement est retenue, même si une tentative ultérieure était correcte.
+
+Dans Administration → Participants et scores → Consulter, les variantes de pseudonyme différentes peuvent être rapprochées manuellement, après confirmation. Le rapprochement peut être annulé. Le classement du 25 décembre et l'export CSV utilisent les mêmes scores consolidés. Les profils et réponses originaux restent conservés dans le bucket R2 privé.
+
 ## Développement et contrôle
 
 ```bash
