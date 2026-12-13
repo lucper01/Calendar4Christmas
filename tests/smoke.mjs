@@ -19,7 +19,7 @@ const entries=new Map([["calendar.json",original],...images]);
 const MEDIA={
  get:async(key)=>{if(!entries.has(key))return null;
   const content=entries.get(key);
-  if(key==="calendar.json"||key.startsWith("leaderboard/players/"))return {json:async()=>structuredClone(content),etag:"test-etag"};
+  if(key==="calendar.json"||key.startsWith("leaderboard/"))return {json:async()=>structuredClone(content),etag:"test-etag"};
   return {body:new Blob([content]).stream(),size:content.byteLength,httpEtag:'"test"',
    writeHttpMetadata:headers=>headers.set("Content-Type","image/jpeg")};},
  put:async(key,value)=>{entries.set(key,typeof value==="string"?JSON.parse(value):new Uint8Array(value));return {etag:"test-etag"};},
@@ -179,6 +179,58 @@ assert.equal((await call("/api/admin/participants",{headers:cleared})).status,40
 const podium=await (await call("/api/quiz/podium")).json();
 const podiumReleased=dateParts.year>2026||(dateParts.year===2026&&dateParts.month===12&&(dateParts.day>25||(dateParts.day===25&&parisHour>=9)));
 assert.equal(podium.revealed,podiumReleased);
+// Consolidation applies retroactively, without modifying original sessions.
+const session=(id,nickname,createdAt,answers)=>entries.set("leaderboard/players/"+id+".json",
+ {id,nickname,createdAt,answers,tokenHash:"private-test-token"});
+const a="11111111-1111-4111-8111-111111111111";
+const b="22222222-2222-4222-8222-222222222222";
+const c="33333333-3333-4333-8333-333333333333";
+const d="44444444-4444-4444-8444-444444444444";
+session(a,"Éloïse Martin","2026-12-01T10:00:00Z",{
+  1:{choice:0,correct:false,answeredAt:"2026-12-01T10:01:00Z"},
+  2:{choice:0,correct:true,answeredAt:"2026-12-02T10:01:00Z"}
+});
+session(b,"eloise-martin","2026-12-01T10:02:00Z",{
+  1:{choice:1,correct:true,answeredAt:"2026-12-01T10:03:00Z"},
+  3:{choice:0,correct:true,answeredAt:"2026-12-03T10:00:00Z"}
+});
+session(c,"Eloise M","2026-12-04T10:00:00Z",{
+  4:{choice:1,correct:true,answeredAt:"2026-12-04T10:01:00Z"}
+});
+session(d,"Éloïse Durand","2026-12-04T10:00:00Z",{});
+const snapshot=structuredClone(entries.get("leaderboard/players/"+b+".json"));
+const grouped=async()=>(await (await call("/api/admin/participants",{headers:token})).json()).participants;
+let groups=await grouped(),eloise=groups.find(p=>p.id===a);
+assert.equal(eloise.sessionCount,2);
+assert.equal(eloise.attempts,3);
+assert.equal(eloise.score,2,"Later correct answer cannot replace an earlier wrong answer");
+assert.equal(eloise.answers[0].correct,false);
+assert.ok(groups.some(p=>p.id===c),"Ambiguous names require confirmation");
+assert.ok(groups.some(p=>p.id===d),"Different people stay separate");
+const mergeBody={action:"merge",source:c,target:a};
+assert.equal((await json("/api/admin/participants/links","POST",mergeBody,cleared)).status,403);
+assert.equal((await json("/api/admin/participants/links","POST",mergeBody,token)).status,200);
+groups=await grouped();eloise=groups.find(p=>p.id===a);
+assert.equal(eloise.sessionCount,3);
+assert.equal(eloise.attempts,4);
+assert.equal(eloise.score,3);
+assert.equal(eloise.manualLink,true);
+assert.deepEqual(entries.get("leaderboard/players/"+b+".json"),snapshot);
+const nativeDate=globalThis.Date;
+try{
+ globalThis.Date=class extends nativeDate{
+   constructor(...args){super(...(args.length?args:["2026-12-25T10:00:00Z"]));}
+ };
+ const final=await (await call("/api/quiz/podium")).json();
+ assert.equal(final.revealed,true);
+ const winner=final.podium.find(p=>p.nickname==="Éloïse Martin");
+ assert.deepEqual(winner,{nickname:"Éloïse Martin",score:3,attempts:4,rank:1});
+ assert.ok(!final.podium.some(p=>p.nickname==="eloise-martin"||p.nickname==="Eloise M"));
+}finally{globalThis.Date=nativeDate;}
+assert.equal((await json("/api/admin/participants/links","POST",{action:"undo",source:a},token)).status,200);
+groups=await grouped();
+assert.equal(groups.find(p=>p.id===a).sessionCount,2);
+assert.ok(groups.some(p=>p.id===c));
 const scope={window:{}};
 vm.runInNewContext(readFileSync("public/surprises.js","utf8"),scope);
 vm.runInNewContext(readFileSync("public/surprises.en.js","utf8"),scope);
