@@ -211,7 +211,7 @@ function validateManifest(data){
   }
   return null;
 }
-async function listQuizParticipants(env){
+async function listQuizSessions(env){
  const participants=[];
  let cursor;
  for(let page=0;page<100;page++){
@@ -242,6 +242,90 @@ async function listQuizParticipants(env){
    a.nickname.localeCompare(b.nickname,"fr"));
  return participants;
 }
+// Only the leaderboard view is consolidated; the original R2 player records
+// and per-device authentication tokens are left untouched.
+const PARTICIPANT_LINKS="leaderboard/participant-links.json";
+function nicknameKey(name){
+ return name.normalize("NFKD").replace(/\p{M}/gu,"").toLowerCase()
+   .replace(/[\s\p{P}]+/gu,"") || name.normalize("NFC").toLowerCase();
+}
+function chronological(value){
+ const time=Date.parse(value||"");
+ return Number.isFinite(time)?time:Number.MAX_SAFE_INTEGER;
+}
+async function loadParticipantLinks(env){
+ const object=await env.MEDIA.get(PARTICIPANT_LINKS);
+ if(!object)return {groups:[],etag:null};
+ const saved=await object.json();
+ if(!Array.isArray(saved.groups))throw Error("Invalid participant links");
+ return {groups:saved.groups,etag:object.etag||null};
+}
+function groupQuizSessions(sessions,links){
+ const roots=new Map();
+ for(const group of links){
+   if(!Array.isArray(group)||group.length<2)continue;
+   for(const key of group)roots.set(key,group[0]);
+ }
+ const buckets=new Map();
+ for(const session of sessions){
+   const key=nicknameKey(session.nickname),root=roots.get(key)||key;
+   if(!buckets.has(root))buckets.set(root,[]);
+   buckets.get(root).push(session);
+ }
+ const participants=[];
+ for(const bucket of buckets.values()){
+   // Stable display name and deterministic treatment of conflicting answers.
+   bucket.sort((a,b)=>chronological(a.registeredAt)-chronological(b.registeredAt)||a.id.localeCompare(b.id));
+   const first=bucket[0],choices=new Map();
+   const candidates=bucket.flatMap(session=>session.answers.map(answer=>({
+     answer,sessionId:session.id,registeredAt:session.registeredAt
+   })));
+   candidates.sort((a,b)=>chronological(a.answer.answeredAt)-chronological(b.answer.answeredAt)||
+     chronological(a.registeredAt)-chronological(b.registeredAt)||a.sessionId.localeCompare(b.sessionId));
+   // Never select the best answer: retain only the FIRST attempt on each day.
+   for(const item of candidates)if(!choices.has(item.answer.day))choices.set(item.answer.day,item.answer);
+   const answers=[...choices.values()].sort((a,b)=>a.day-b.day);
+   const keys=[...new Set(bucket.map(p=>nicknameKey(p.nickname)))];
+   participants.push({
+     id:first.id,nickname:first.nickname,registeredAt:first.registeredAt,
+     lastAnswerAt:answers.map(a=>a.answeredAt).filter(Boolean).sort().at(-1)||null,
+     score:answers.filter(a=>a.correct).length,attempts:answers.length,answers,
+     aliases:[...new Set(bucket.map(p=>p.nickname))],sessionCount:bucket.length,
+     sessionIds:bucket.map(p=>p.id),keys,manualLink:keys.length>1
+   });
+ }
+ return participants.sort((a,b)=>b.score-a.score||b.attempts-a.attempts||a.nickname.localeCompare(b.nickname,"fr"));
+}
+async function listQuizParticipants(env){
+ const [sessions,links]=await Promise.all([listQuizSessions(env),loadParticipantLinks(env)]);
+ return groupQuizSessions(sessions,links.groups);
+}
+async function changeParticipantLinks(request,env){
+ if(!originOk(request))return error(403,"Origine non autorisée.");
+ const body=await readJson(request,4096);
+ if(!body||!["merge","undo"].includes(body.action)||typeof body.source!=="string")
+   return error(400,"Action de rapprochement invalide.");
+ const [sessions,links]=await Promise.all([listQuizSessions(env),loadParticipantLinks(env)]);
+ const participants=groupQuizSessions(sessions,links.groups);
+ const source=participants.find(p=>p.id===body.source);
+ if(!source)return error(409,"Profil modifié : actualise les participants.");
+ let keys=source.keys;
+ if(body.action==="merge"){
+   const target=participants.find(p=>p.id===body.target);
+   if(!target||target.id===source.id)return error(400,"Sélectionne deux participants distincts.");
+   keys=[...new Set([...target.keys,...source.keys])];
+ }else if(!source.manualLink)return error(400,"Aucun rapprochement manuel à annuler.");
+ // Remove previous links touching these keys, then save the combined group.
+ const selected=new Set(keys);
+ const groups=links.groups.filter(group=>!group.some(key=>selected.has(key)));
+ if(body.action==="merge")groups.push(keys);
+ const options={httpMetadata:{contentType:"application/json"}};
+ if(links.etag)options.onlyIf={etagMatches:links.etag};
+ else options.onlyIf={etagDoesNotMatch:"*"};
+ const written=await env.MEDIA.put(PARTICIPANT_LINKS,JSON.stringify({groups}),options);
+ if(written===null)return error(409,"Rapprochement modifié : actualise puis réessaie.");
+ return send({ok:true});
+}
 async function adminApi(request,env,path,method,calendar){
   if(!(await demoEnabled(request,env)))return error(403,"Active le mode démo avec le code requis.");
   if(!env.MEDIA)return error(503,"Stockage R2 indisponible.");
@@ -253,6 +337,7 @@ async function adminApi(request,env,path,method,calendar){
       answers:participants.reduce((n,p)=>n+p.attempts,0),
       participants});
   }
+  if(path==="/api/admin/participants/links" && method==="POST")return changeParticipantLinks(request,env);
   if(path==="/api/admin/calendar" && method==="GET")
     return calendar?send({ok:true,manifest:calendar}):error(404,"Manifeste absent.");
   if(path==="/api/admin/reset-all" && method==="POST"){
@@ -428,29 +513,12 @@ async function quizApi(request,env,path,method){
  if(!env.MEDIA)return error(503,"Stockage indisponible.");
  if(path==="/api/quiz/podium"&&method==="GET"){
    if(!isPodiumReleased())return send({ok:true,revealed:false,unlock:"2026-12-25T09:00:00 Europe/Paris"});
-   const participants=[];
-   let cursor;
-   for(let page=0;page<100;page++){
-     const result=await env.MEDIA.list({prefix:LEADERBOARD_PREFIX,limit:500,...(cursor?{cursor}:{})});
-     for(const item of result.objects){
-       const record=await env.MEDIA.get(item.key);
-       if(!record)continue;
-       try{
-         const p=await record.json();
-         const answers=Object.values(p.answers||{});
-         if(answers.length)participants.push({nickname:p.nickname,
-           score:answers.filter(x=>x.correct).length,attempts:answers.length,id:p.id});
-       }catch{}
-     }
-     if(!result.truncated||!result.cursor)break;
-     cursor=result.cursor;
-   }
-   participants.sort((a,b)=>b.score-a.score||b.attempts-a.attempts||a.nickname.localeCompare(b.nickname,"fr"));
+   const participants=(await listQuizParticipants(env)).filter(p=>p.attempts>0);
    let currentRank=0,previousScore=null;
    const ranking=participants.map((p,i)=>{
      if(p.score!==previousScore){currentRank=i+1;previousScore=p.score;}
-     return {...p,rank:currentRank};
-   }).filter(p=>p.rank<=3).map(({id,...rest})=>rest);
+     return {nickname:p.nickname,score:p.score,attempts:p.attempts,rank:currentRank};
+   }).filter(p=>p.rank<=3);
    return send({ok:true,revealed:true,podium:ranking,participants:participants.length});
  }
  if(method!=="POST")return error(405,"Méthode non autorisée.");
