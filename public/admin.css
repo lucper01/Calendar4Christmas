@@ -240,3 +240,10 @@
  .admin-participants-summary span{font-size:9px}
  .admin-answers-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
+
+/* Consolidated participant controls */
+.admin-participant-links{display:flex;align-items:flex-end;flex-wrap:wrap;gap:10px;margin:12px 0}
+.admin-participant-links label{display:flex;flex-direction:column;gap:5px;font-size:12px;flex:1;min-width:180px}
+.admin-participant-links select{max-width:100%;min-height:42px;padding:8px;border:1px solid #cfb991;background:#fffdf4;color:#1c4136;border-radius:9px}
+.admin-participant-links button{background:#1d523f;color:#fff0ce;min-height:42px}
+.admin-participant-links button:disabled{opacity:.5;cursor:not-allowed}
